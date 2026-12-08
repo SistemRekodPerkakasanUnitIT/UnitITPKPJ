@@ -14788,5 +14788,388 @@ body.pkpj-v59-premium *::-webkit-scrollbar-thumb{background:#c8adb8;border-radiu
 })();
 </script>
 
+
+<!-- ===== V60: COOL BLUE / WHITE UI + LOGICAL ASSET COUNT SYNC ===== -->
+<style id="pkpjCoolSyncV60Style">
+/*
+  V60 visual + count layer.
+  - Cool navy / blue / white palette (no red-dominant theme).
+  - Keeps V58/V57 features untouched.
+  - Lightweight CSS only; no blur filter, animation loop or DOM polling.
+*/
+:root{
+  --v60-bg:#f5f8fc;
+  --v60-card:#ffffff;
+  --v60-text:#18253a;
+  --v60-muted:#6f7f95;
+  --v60-line:#dce6f2;
+  --v60-navy:#102d55;
+  --v60-navy2:#173f73;
+  --v60-blue:#2563eb;
+  --v60-blue2:#3b82f6;
+  --v60-soft:#eef5ff;
+  --v60-shadow:0 13px 30px rgba(29,64,112,.10);
+  --v60-shadow-soft:0 7px 18px rgba(29,64,112,.07);
+}
+html{background:var(--v60-bg)!important;}
+body.pkpj-v59-premium.pkpj-v60-cool{
+  color:var(--v60-text)!important;
+  background:
+    radial-gradient(circle at 86% 7%,rgba(59,130,246,.10),transparent 27%),
+    radial-gradient(circle at 12% 8%,rgba(14,165,233,.07),transparent 24%),
+    linear-gradient(135deg,#f8fbff 0%,#f4f8fc 52%,#f7f9fd 100%)!important;
+}
+body.pkpj-v60-cool::before{background:none!important;}
+
+/* Topbar */
+body.pkpj-v60-cool .master-app-topbar{
+  background:linear-gradient(105deg,#101d32 0%,#132b4c 52%,#184476 100%)!important;
+  box-shadow:0 7px 25px rgba(15,35,68,.15)!important;
+}
+body.pkpj-v60-cool .master-brand-emblem,
+body.pkpj-v60-cool .master-menu-toggle{
+  background:rgba(255,255,255,.10)!important;
+  border-color:rgba(255,255,255,.14)!important;
+}
+body.pkpj-v60-cool .enterprise-brand-copy small{color:#c6d6ea!important;}
+
+/* Sidebar: dark cool navy instead of burgundy */
+body.pkpj-v60-cool .master-app-sidebar{
+  background:linear-gradient(180deg,#12233b 0%,#162f50 50%,#10243f 100%)!important;
+  box-shadow:7px 0 28px rgba(18,46,83,.12)!important;
+}
+body.pkpj-v60-cool .master-side-menu>button,
+body.pkpj-v60-cool .master-side-menu .side-submenu button,
+body.pkpj-v60-cool .master-side-menu .side-parent{color:#dce8f6!important;}
+body.pkpj-v60-cool .master-side-menu>button>i:first-child{color:#8db8ee!important;}
+body.pkpj-v60-cool .master-side-menu>button:hover,
+body.pkpj-v60-cool .master-side-menu .side-submenu button:hover{
+  background:rgba(255,255,255,.075)!important;color:#fff!important;
+}
+body.pkpj-v60-cool .master-side-menu>button.active,
+body.pkpj-v60-cool .master-side-menu .side-submenu button.active{
+  background:linear-gradient(90deg,rgba(59,130,246,.22),rgba(14,165,233,.10))!important;
+  color:#fff!important;box-shadow:inset 3px 0 0 #60a5fa!important;
+}
+body.pkpj-v60-cool .master-side-menu>button.active>i:first-child{color:#8ec5ff!important;}
+body.pkpj-v60-cool .master-sub-dot{color:#7db7fb!important;}
+body.pkpj-v60-cool .master-menu-chevron{color:#8da4bf!important;}
+body.pkpj-v60-cool .master-sidebar-version{background:#10243f!important;border-color:rgba(255,255,255,.08)!important;color:#91a8c2!important;}
+
+/* Main cards / panels */
+body.pkpj-v60-cool .section-box,
+body.pkpj-v60-cool .enterprise-dashboard-panel,
+body.pkpj-v60-cool .enterprise-profile-banner,
+body.pkpj-v60-cool .master-asset-list-panel,
+body.pkpj-v60-cool .master-asset-detail-panel,
+body.pkpj-v60-cool .usage-trace-v55-hero,
+body.pkpj-v60-cool .usage-trace-v55-table-wrap{
+  background:#fff!important;border-color:#e0e8f2!important;box-shadow:var(--v60-shadow-soft)!important;
+}
+body.pkpj-v60-cool .section-title{color:#1d3f6e!important;}
+body.pkpj-v60-cool .page:not(#dashboardPage)>.page-title,
+body.pkpj-v60-cool .master-page-heading h2{color:#18385f!important;}
+body.pkpj-v60-cool .page:not(#dashboardPage)>.page-title:after,
+body.pkpj-v60-cool .master-page-heading h2:after{background:linear-gradient(90deg,#2563eb,#38bdf8)!important;}
+
+/* Dashboard hero */
+body.pkpj-v60-cool #dashboardPage .enterprise-dashboard-hero{
+  background:
+    radial-gradient(circle at 88% 14%,rgba(255,255,255,.24),transparent 24%),
+    linear-gradient(112deg,#173e70 0%,#2869ad 56%,#3b82c4 100%)!important;
+  box-shadow:0 17px 38px rgba(30,84,145,.16)!important;
+}
+body.pkpj-v60-cool #dashboardPage .enterprise-dashboard-hero h2{color:#fff!important;}
+body.pkpj-v60-cool #dashboardPage .enterprise-dashboard-hero p{color:#dcecff!important;}
+
+/* Dashboard statistic cards: white with cool/multicolour icon blocks */
+body.pkpj-v60-cool .enterprise-stat-card{
+  background:linear-gradient(145deg,#fff,#fbfdff)!important;
+  border:1px solid #e1e9f3!important;
+  box-shadow:0 8px 22px rgba(29,64,112,.07)!important;
+}
+body.pkpj-v60-cool .enterprise-stat-card::before{background:linear-gradient(90deg,#60a5fa,#2563eb)!important;opacity:.92!important;}
+body.pkpj-v60-cool .enterprise-stat-card::after{background:#60a5fa!important;opacity:.045!important;}
+body.pkpj-v60-cool .enterprise-stat-card:hover{border-color:#b9d3f4!important;box-shadow:0 16px 34px rgba(29,83,150,.12)!important;}
+body.pkpj-v60-cool .enterprise-stat-copy strong{color:#17365f!important;}
+body.pkpj-v60-cool .enterprise-stat-copy span{color:#62748d!important;}
+body.pkpj-v60-cool .enterprise-stat-copy button{color:#2563eb!important;}
+body.pkpj-v60-cool .enterprise-stat-card.stat-blue .enterprise-stat-icon{background:linear-gradient(140deg,#2563eb,#60a5fa)!important;}
+body.pkpj-v60-cool .enterprise-stat-card.stat-green .enterprise-stat-icon{background:linear-gradient(140deg,#059669,#34d399)!important;}
+body.pkpj-v60-cool .enterprise-stat-card.stat-red .enterprise-stat-icon{background:linear-gradient(140deg,#dc5a52,#f59e8b)!important;}
+body.pkpj-v60-cool .enterprise-stat-card.stat-purple .enterprise-stat-icon{background:linear-gradient(140deg,#7c3aed,#a78bfa)!important;}
+body.pkpj-v60-cool .enterprise-stat-card.stat-cyan .enterprise-stat-icon{background:linear-gradient(140deg,#0891b2,#38bdf8)!important;}
+body.pkpj-v60-cool .enterprise-stat-card.stat-teal .enterprise-stat-icon{background:linear-gradient(140deg,#0f766e,#2dd4bf)!important;}
+body.pkpj-v60-cool .enterprise-stat-card.stat-orange .enterprise-stat-icon{background:linear-gradient(140deg,#ea580c,#fbbf24)!important;}
+body.pkpj-v60-cool .enterprise-stat-card.stat-slate .enterprise-stat-icon{background:linear-gradient(140deg,#475569,#94a3b8)!important;}
+
+/* Asset category hub: style based on user's reference image */
+body.pkpj-v60-cool #assetCategoryHubV32{gap:16px!important;align-items:stretch!important;}
+body.pkpj-v60-cool .asset-category-card-v32{
+  min-height:166px!important;border:1px solid var(--hub-border,#dce6f2)!important;
+  border-radius:20px!important;
+  background:linear-gradient(145deg,#fff 0%,var(--hub-bg1,#f8fbff) 100%)!important;
+  box-shadow:0 10px 24px rgba(31,67,114,.09),inset 0 1px 0 rgba(255,255,255,.95)!important;
+  transform:translateZ(0);
+}
+body.pkpj-v60-cool .asset-category-card-v32::before{height:5px!important;background:var(--hub-accent,#2563eb)!important;border-radius:20px 20px 0 0!important;}
+body.pkpj-v60-cool .asset-category-card-v32::after{
+  content:""!important;position:absolute!important;width:98px!important;height:98px!important;right:-35px!important;bottom:-39px!important;
+  border-radius:50%!important;background:var(--hub-accent,#2563eb)!important;opacity:.055!important;pointer-events:none!important;
+}
+body.pkpj-v60-cool .asset-category-card-v32:hover{
+  transform:translateY(-4px)!important;border-color:var(--hub-accent,#2563eb)!important;
+  box-shadow:0 17px 34px rgba(31,67,114,.13),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+body.pkpj-v60-cool .asset-category-icon-v32{
+  width:72px!important;height:72px!important;border-radius:21px!important;
+  background:var(--hub-accent,#2563eb)!important;color:#fff!important;
+  box-shadow:0 11px 22px color-mix(in srgb,var(--hub-accent,#2563eb) 24%,transparent)!important;
+}
+body.pkpj-v60-cool .asset-category-name-v32{font-size:15px!important;color:#172b4a!important;font-weight:800!important;}
+body.pkpj-v60-cool .asset-category-count-v32{
+  min-width:52px!important;min-height:24px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  border-radius:999px!important;padding:3px 10px!important;background:#fff!important;color:var(--hub-accent,#2563eb)!important;
+  border:1px solid color-mix(in srgb,var(--hub-accent,#2563eb) 32%,#fff)!important;font-size:10px!important;font-weight:800!important;
+  box-shadow:0 3px 8px rgba(31,67,114,.05)!important;
+}
+body.pkpj-v60-cool .asset-category-card-v32[data-group="Laptop"]{--hub-accent:#2f80ed;--hub-bg1:#f2f7ff;--hub-border:#c9dcfa;}
+body.pkpj-v60-cool .asset-category-card-v32[data-group="CPU / Desktop"]{--hub-accent:#7c3aed;--hub-bg1:#f6f3ff;--hub-border:#ded4ff;}
+body.pkpj-v60-cool .asset-category-card-v32[data-group="Monitor"]{--hub-accent:#0e9dbb;--hub-bg1:#effcff;--hub-border:#c8eef5;}
+body.pkpj-v60-cool .asset-category-card-v32[data-group="Printer"]{--hub-accent:#f05a0b;--hub-bg1:#fff7f0;--hub-border:#ffd9bd;}
+body.pkpj-v60-cool .asset-category-card-v32[data-group="Telefon VOIP"]{--hub-accent:#db2777;--hub-bg1:#fff2f8;--hub-border:#f8cde1;}
+body.pkpj-v60-cool .asset-category-card-v32[data-group="WiFi Pole"]{--hub-accent:#e11d48;--hub-bg1:#fff2f4;--hub-border:#ffcbd5;}
+body.pkpj-v60-cool .asset-category-card-v32[data-group="Aksesori WiFi"]{--hub-accent:#14a6a4;--hub-bg1:#eefcfb;--hub-border:#bfecea;}
+body.pkpj-v60-cool .asset-category-card-v32[data-group="Rangkaian / WiFi"]{--hub-accent:#059669;--hub-bg1:#effcf6;--hub-border:#c2ecd8;}
+body.pkpj-v60-cool .asset-category-card-v32[data-group="Aksesori"]{--hub-accent:#d69200;--hub-bg1:#fff9e9;--hub-border:#f3dda0;}
+body.pkpj-v60-cool .asset-category-card-v32[data-group="Lain-lain"]{--hub-accent:#64748b;--hub-bg1:#f7f9fc;--hub-border:#dce3ec;}
+body.pkpj-v60-cool .asset-category-card-v32[data-group="Belum Dikelaskan"]{--hub-accent:#6b7f99;--hub-bg1:#f4f7fb;--hub-border:#d7e0eb;}
+
+/* Form / wizard */
+body.pkpj-v60-cool #formPage .form-modal-header{background:linear-gradient(105deg,#173f73,#2563a8)!important;color:#fff!important;}
+body.pkpj-v60-cool #formPage .device-card-header{background:linear-gradient(100deg,#1e5ea2,#3281d1)!important;}
+body.pkpj-v60-cool .v51-progress-step.active{background:#eaf3ff!important;color:#1d5fa8!important;border-color:#bdd7f7!important;}
+body.pkpj-v60-cool .v51-progress-step.done{background:#e8f4ff!important;color:#2a659c!important;}
+body.pkpj-v60-cool input:focus,
+body.pkpj-v60-cool select:focus,
+body.pkpj-v60-cool textarea:focus{border-color:#5b9de5!important;box-shadow:0 0 0 3px rgba(37,99,235,.10)!important;}
+body.pkpj-v60-cool .v51-nav-next,
+body.pkpj-v60-cool #formPage.v51-wizard-active #saveBtn{background:#2563eb!important;color:#fff!important;}
+
+/* PC/Laptop modal */
+body.pkpj-v60-cool .computer-v38-overlay{background:rgba(17,39,68,.52)!important;}
+body.pkpj-v60-cool .computer-v38-modal{background:#f5f8fc!important;box-shadow:0 30px 90px rgba(17,39,68,.25)!important;}
+body.pkpj-v60-cool .computer-v38-head{background:linear-gradient(105deg,#173b69,#2467a8)!important;}
+body.pkpj-v60-cool .computer-v38-body{background:linear-gradient(145deg,#f7faff,#f3f7fc)!important;}
+body.pkpj-v60-cool .computer-v38-mode,
+body.pkpj-v60-cool .computer-v38-tab{
+  background:linear-gradient(145deg,#fff,#f8fbff)!important;border-color:#d9e5f2!important;
+  box-shadow:0 8px 19px rgba(31,67,114,.07),inset 0 1px 0 #fff!important;
+}
+body.pkpj-v60-cool .computer-v38-mode:hover,
+body.pkpj-v60-cool .computer-v38-tab:hover{box-shadow:0 14px 27px rgba(31,67,114,.11)!important;border-color:#b9d4f2!important;}
+body.pkpj-v60-cool .computer-v38-mode.active,
+body.pkpj-v60-cool .computer-v38-tab.active{
+  background:linear-gradient(145deg,#edf5ff,#fff)!important;border-color:#3b82f6!important;color:#183f72!important;
+  box-shadow:0 12px 26px rgba(37,99,235,.12),inset 0 0 0 1px rgba(59,130,246,.10)!important;
+}
+body.pkpj-v60-cool .computer-v38-mode>i,
+body.pkpj-v60-cool .computer-v38-tab>i{background:#edf5ff!important;color:#2d6fbc!important;}
+body.pkpj-v60-cool .computer-v38-mode.active>i,
+body.pkpj-v60-cool .computer-v38-tab.active>i{background:linear-gradient(140deg,#2563eb,#60a5fa)!important;color:#fff!important;}
+body.pkpj-v60-cool .computer-v56-count{background:#f6faff!important;color:#2866aa!important;border-color:#c7dcf4!important;}
+body.pkpj-v60-cool .computer-v38-tab.active .computer-v56-count{background:#fff!important;color:#1d5fa8!important;border-color:#b8d4f4!important;}
+body.pkpj-v60-cool .computer-v38-chip strong{color:#1e65ad!important;}
+body.pkpj-v60-cool .computer-v38-table th{background:#214f84!important;border-color:#376895!important;color:#fff!important;}
+body.pkpj-v60-cool .computer-v38-table tbody tr:hover td{background:#f3f8ff!important;}
+body.pkpj-v60-cool #rentalBulkMoveV57{background:linear-gradient(145deg,#fff,#f7fbff)!important;border-color:#d7e5f4!important;}
+body.pkpj-v60-cool #rentalBulkMoveBtnV57{background:linear-gradient(105deg,#2563eb,#3687d8)!important;}
+body.pkpj-v60-cool #v58VendorBadge{background:#edf5ff!important;color:#1d5fa8!important;border-color:#c3d9f4!important;}
+
+/* Paste Excel */
+body.pkpj-v60-cool .paste-v46-overlay{background:rgba(17,39,68,.52)!important;}
+body.pkpj-v60-cool .paste-v46-head{background:linear-gradient(105deg,#173b69,#2467a8)!important;}
+body.pkpj-v60-cool .paste-v46-grid th{background:#214f84!important;}
+body.pkpj-v60-cool .paste-v46-cell:focus{background:#f3f8ff!important;box-shadow:inset 0 0 0 2px #438adb!important;}
+body.pkpj-v60-cool .v58-vendor-note{background:#eef6ff!important;border-color:#c8ddf5!important;color:#1f5a99!important;}
+
+/* Usage trace + tables */
+body.pkpj-v60-cool .usage-trace-v55-actions .usage-v55-primary{background:linear-gradient(105deg,#2563eb,#3687d8)!important;}
+body.pkpj-v60-cool .usage-v55-card strong{color:#1d5fa8!important;}
+body.pkpj-v60-cool .usage-trace-v55-tabs button.active{background:#2563eb!important;border-color:#2563eb!important;}
+body.pkpj-v60-cool .usage-v55-head{background:linear-gradient(105deg,#173b69,#2467a8)!important;}
+body.pkpj-v60-cool .usage-v55-grid th,
+body.pkpj-v60-cool .inventory-table thead th,
+body.pkpj-v60-cool .staff-directory-table thead th,
+body.pkpj-v60-cool #historyPage th{background:#214f84!important;color:#fff!important;border-color:#376895!important;}
+body.pkpj-v60-cool .inventory-table tbody tr:hover,
+body.pkpj-v60-cool .staff-directory-table tbody tr:hover{background:#f3f8ff!important;}
+
+/* Buttons */
+body.pkpj-v60-cool .btn-save,
+body.pkpj-v60-cool .btn-staff,
+body.pkpj-v60-cool .btn-history,
+body.pkpj-v60-cool .master-export-button{background:linear-gradient(105deg,#2563eb,#3b82f6)!important;color:#fff!important;border-color:transparent!important;}
+body.pkpj-v60-cool .btn-back-main,
+body.pkpj-v60-cool .btn-reset-filter,
+body.pkpj-v60-cool .btn-excel{background:#fff!important;color:#245f9f!important;border-color:#cbdcf0!important;}
+
+/* Scrollbar */
+body.pkpj-v60-cool *{scrollbar-color:#9db7d5 transparent;}
+body.pkpj-v60-cool *::-webkit-scrollbar-thumb{background:#9db7d5!important;}
+
+/* Small synced count badge above hub */
+#v60AssetSyncBadge{
+  display:inline-flex;align-items:center;gap:7px;margin:0 0 10px;padding:7px 11px;border:1px solid #cfe0f3;border-radius:999px;
+  background:#f7fbff;color:#285d97;font-size:10px;font-weight:750;box-shadow:0 4px 12px rgba(31,67,114,.05);
+}
+#v60AssetSyncBadge i{color:#16a36a;font-size:9px;}
+
+@media(max-width:760px){
+  body.pkpj-v60-cool .asset-category-card-v32{min-height:135px!important;}
+  body.pkpj-v60-cool .asset-category-icon-v32{width:58px!important;height:58px!important;border-radius:17px!important;}
+  body.pkpj-v60-cool .asset-category-name-v32{font-size:12px!important;}
+}
+</style>
+<script id="pkpjCoolSyncV60Logic">
+(function(){
+  "use strict";
+  function s(v){return String(v==null?"":v).trim()}
+  function low(v){return s(v).toLowerCase()}
+  function meaningful(v){var x=s(v);return x&&!/^(tiada|tidak berkaitan|n\/a|-)$/i.test(x)?x:""}
+  function serialKey(v){return meaningful(v).toUpperCase().replace(/[^A-Z0-9]/g,"")}
+  function staffKey(v){return low(v).replace(/\s+/g," ")}
+  function rows(){try{return (typeof allData!=="undefined"&&Array.isArray(allData))?allData:(Array.isArray(window.allData)?window.allData:[])}catch(e){return []}}
+  function isActive(x){return low(x&&x.status)!=="selesai"}
+  function rowRank(x){return Number(x&&x.row||0)}
+
+  function groupOf(x){
+    var j=low(x&&x.jenisPerkakasan),raw=[x&&x.jenisPerkakasan,x&&x.jenisPerkakasanLain,x&&x.model,x&&x.jenama,x&&x.catatan].map(low).join(" ");
+    if(j==="laptop"||/laptop|notebook|komputer riba/.test(raw))return "Laptop";
+    if(j==="cpu"||/cpu|desktop|micro tower|prodesk|elitedesk|thinkcentre|server|set komputer|komputer meja|pc\s*\/?\s*cpu/.test(raw))return "CPU / Desktop";
+    if(j==="monitor"||/monitor|paparan|screen|skrin/.test(raw))return "Monitor";
+    if(j==="printer"||/printer|pencetak|laserjet|deskjet|ricoh|canon|epson lq/.test(raw))return "Printer";
+    if(j==="telefon voip"||/telefon voip|voip|extension|ip phone|telefon ip/.test(raw))return "Telefon VOIP";
+    if(/wifi[\s-]*pole|tiang.*wifi/.test(raw))return "WiFi Pole";
+    if(/aksesori.*wifi|johor\s*wifi|wifi\s*johor/.test(raw)&&!/pole|tiang/.test(raw))return "Aksesori WiFi";
+    if(/wifi|wi-fi|rangkaian|router|switch|access point|unifi|ruckus|mikrotik/.test(raw))return "Rangkaian / WiFi";
+    if(j==="keyboard"||j==="mouse"||/keyboard|papan kekunci|mouse|tetikus|speaker|cable|kabel|adapter|adaptor|vga|hdmi/.test(raw))return "Aksesori";
+    if(!j||j==="tiada")return "Belum Dikelaskan";
+    return "Lain-lain";
+  }
+
+  /* One rental computer set = one logical asset. */
+  function buildRentalSets(source){
+    var map={};
+    source.forEach(function(x){
+      if(!isActive(x)||low(x&&x.kategori)!=="sewaan")return;
+      var j=low(x&&x.jenisPerkakasan);
+      if(["cpu","laptop","monitor","keyboard","mouse"].indexOf(j)<0)return;
+      var type=j==="laptop"?"laptop":((j==="cpu"||j==="monitor"||j==="keyboard")?"pc":"");
+      if(j==="mouse"&&!type)type=low(x&&x.kumpulanSewaan).indexOf("lap")>-1?"laptop":"pc";
+      var holder=s(x&&x.namaStaff||x&&x.namaPemegang||x&&x.nama)||"Tanpa Nama";
+      var key=s(x&&x.kumpulanSewaan)||("legacy:"+(type||"pc")+":"+staffKey(holder));
+      if(!map[key])map[key]={key:key,type:type||"pc",name:holder,items:[]};
+      map[key].items.push(x);
+    });
+    var unique={};
+    Object.keys(map).forEach(function(k){
+      var set=map[k],comp={};
+      set.items.forEach(function(i){comp[low(i&&i.jenisPerkakasan)]=i});
+      set.comp=comp;
+      var main=set.type==="laptop"?comp.laptop:comp.cpu;
+      var id=serialKey(main&&main.noSiri)||serialKey(comp.monitor&&comp.monitor.noSiri)||serialKey(comp.keyboard&&comp.keyboard.noSiri)||serialKey(comp.mouse&&comp.mouse.noSiri);
+      var fp=id?(set.type+"|"+id):(set.type+"|"+staffKey(set.name)+"|"+low(main&&main.model)+"|"+low(comp.monitor&&comp.monitor.model));
+      var rank=Math.max.apply(null,set.items.map(rowRank).concat([0]));
+      if(!unique[fp]||rank>unique[fp].rank)unique[fp]={rank:rank,set:set};
+    });
+    return Object.keys(unique).map(function(k){var set=unique[k].set,comp=set.comp||{},main=set.type==="laptop"?comp.laptop:comp.cpu;return {
+      logical:true,rental:true,type:set.type,group:set.type==="laptop"?"Laptop":"CPU / Desktop",status:s(main&&main.status||set.items[0]&&set.items[0].status),row:rowRank(main||set.items[0]),source:main||set.items[0],items:set.items
+    }});
+  }
+
+  function buildLogicalAssets(){
+    var source=rows(),logical=buildRentalSets(source),seen={};
+    source.forEach(function(x){
+      if(!isActive(x))return;
+      var j=low(x&&x.jenisPerkakasan),cat=low(x&&x.kategori);
+      if(cat==="sewaan"&&["cpu","laptop","monitor","keyboard","mouse"].indexOf(j)>-1)return;
+      var id=serialKey(x&&x.noSiri)||serialKey(x&&x.tagAset)||serialKey(x&&x.noInventori);
+      var group=groupOf(x);
+      var fp=id?("ID|"+id):("ROW|"+String(x&&x.row||"")+"|"+group);
+      var old=seen[fp];
+      if(!old||rowRank(x)>=rowRank(old))seen[fp]=x;
+    });
+    Object.keys(seen).forEach(function(k){var x=seen[k];logical.push({logical:true,rental:false,type:low(x&&x.jenisPerkakasan),group:groupOf(x),status:s(x&&x.status),row:rowRank(x),source:x,items:[x]})});
+    return logical;
+  }
+
+  function countMap(logical){var out={};logical.forEach(function(a){out[a.group]=(out[a.group]||0)+1});return out}
+  function setText(id,val){var e=document.getElementById(id);if(e)e.textContent=String(val)}
+
+  function syncHub(logical){
+    var hub=document.getElementById("assetCategoryHubV32");if(!hub)return;
+    var map=countMap(logical),sum=0;
+    hub.querySelectorAll(".asset-category-card-v32").forEach(function(card){
+      var group=s(card.dataset.group),name=card.querySelector(".asset-category-name-v32"),label=s(name&&name.textContent),count=0;
+      if(label==="PC / Laptop"||group==="PC / Laptop")count=(map["Laptop"]||0)+(map["CPU / Desktop"]||0);
+      else count=map[group]||0;
+      var c=card.querySelector(".asset-category-count-v32");if(c)c.textContent=count+" aset";
+      /* if this page uses separate Laptop + CPU cards, total is naturally the sum; if a combined PC/Laptop card exists, don't double-add hidden children */
+      if(card.offsetParent!==null)sum+=count;
+    });
+    /* Prefer unique logical total rather than visible-card sum because some deployments hide one card. */
+    var total=logical.length;
+    var hubVisible=false;try{hubVisible=getComputedStyle(hub).display!=="none"&&hub.offsetParent!==null}catch(e){}
+    /* Hanya override jumlah utama ketika hub jenis aset sedang dipaparkan. Dalam detail/search, kiraan asal ikut filter dikekalkan. */
+    if(hubVisible){
+      var master=document.getElementById("masterInventoryCount");if(master)master.textContent=String(total);
+      var state=document.getElementById("enterpriseDataState");if(state){var b=state.querySelector("b");if(b)b.textContent=total?total+" aset aktif dipaparkan":"Tiada aset dipaparkan untuk penapis semasa";state.classList.toggle("ready",total>0);state.classList.toggle("empty",!total)}
+    }
+
+    var badge=document.getElementById("v60AssetSyncBadge");
+    if(!badge){badge=document.createElement("div");badge.id="v60AssetSyncBadge";badge.innerHTML='<i class="fa-solid fa-circle"></i><span></span>';hub.parentNode&&hub.parentNode.insertBefore(badge,hub)}
+    var sp=badge.querySelector("span");if(sp)sp.textContent=total+" aset aktif · kiraan diselaraskan ikut No. Siri / set";
+  }
+
+  function syncDashboard(logical){
+    var st={baik:0,rosak:0,dalamBaikPulih:0,dipinjam:0,dipulangkan:0,pelupusan:0,hilang:0,statusTidakBerkaitan:0};
+    logical.forEach(function(a){var v=low(a.status);if(v==="baik")st.baik++;else if(v==="rosak")st.rosak++;else if(v==="dalam baik pulih")st.dalamBaikPulih++;else if(v==="dipinjam")st.dipinjam++;else if(v==="dipulangkan")st.dipulangkan++;else if(v==="pelupusan")st.pelupusan++;else if(v==="hilang")st.hilang++;else if(v==="tidak berkaitan")st.statusTidakBerkaitan++});
+    setText("total",logical.length);setText("baik",st.baik);setText("rosak",st.rosak);setText("dalamBaikPulih",st.dalamBaikPulih);setText("dipinjam",st.dipinjam);setText("dipulangkan",st.dipulangkan);setText("pelupusan",st.pelupusan);setText("hilang",st.hilang);setText("statusTidakBerkaitan",st.statusTidakBerkaitan);
+  }
+
+  function syncRentalTabs(logical){
+    /* V56 already calculates vendor sets correctly. This only refreshes visible numbers after data changes. */
+    try{if(typeof window.renderRentalV56==="function"&&document.querySelector("#computerInventoryOverlayV38.show"))window.renderRentalV56()}catch(e){}
+  }
+
+  function syncAll(){
+    var logical=buildLogicalAssets();
+    syncHub(logical);syncDashboard(logical);
+    document.body.classList.add("pkpj-v60-cool");
+    var version=document.querySelector(".master-sidebar-version");if(version)version.textContent="V60 · COOL SYNC";
+    return logical;
+  }
+  window.syncAssetValuesV60=syncAll;
+
+  function wrapAsync(name){
+    var base=window[name];if(typeof base!=="function"||base.__v60Sync)return;
+    var wrapped=async function(){var out=await base.apply(this,arguments);setTimeout(syncAll,0);return out};wrapped.__v60Sync=true;window[name]=wrapped;
+  }
+  function wrapSync(name){
+    var base=window[name];if(typeof base!=="function"||base.__v60Sync)return;
+    var wrapped=function(){var out=base.apply(this,arguments);setTimeout(syncAll,0);return out};wrapped.__v60Sync=true;window[name]=wrapped;
+  }
+
+  /* Event-driven only; no setInterval / MutationObserver. */
+  wrapAsync("fastBootstrapLoad");wrapAsync("refreshAll");wrapSync("renderMasterInventory");wrapSync("renderPkpjPurchaseV41");
+  var oldStats=window.stats;if(typeof oldStats==="function"){var newStats=function(){syncDashboard(buildLogicalAssets())};newStats.__v60Sync=true;window.stats=newStats}
+  document.addEventListener("click",function(ev){
+    if(ev.target.closest&&ev.target.closest("#assetCategoryHubV32,.computer-v38-tab,#rentalBulkMoveBtnV57,.rental-v47-save,.rental-v47-delete,#v58UnsetToStarza,.btn-save"))setTimeout(syncAll,90);
+  },true);
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(syncAll,120)},{once:true});else setTimeout(syncAll,80);
+})();
+</script>
+
 </body>
 </html>
