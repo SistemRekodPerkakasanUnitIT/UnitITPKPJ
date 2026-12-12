@@ -14844,5 +14844,278 @@ body.voip-only-mode #formPage .voip-form-intro{font-weight:500}
 </script>
 
 <!-- V66: Vendor tab isolation fix. V47 fallback no longer overwrites empty Hynik/Starza results. -->
+
+<!-- V67: Three-stage PC/Laptop navigator (UI only; legacy backend and edit/import actions remain untouched) -->
+<style id="pkpjV67ThreeStageVisual">
+#computerInventoryOverlayV38.v67-enabled { --v67-navy:#062b70;--v67-ink:#142b58;--v67-shadow:0 16px 32px rgba(24,56,123,.15); }
+#computerInventoryOverlayV38.v67-enabled .computer-v38-modal{position:relative;background:radial-gradient(ellipse at 90% 8%,#dceaff 0%,transparent 40%),linear-gradient(135deg,#f8fbff,#edf4ff 62%,#f4f7ff)!important;}
+#computerInventoryOverlayV38.v67-enabled .computer-v38-head{background:linear-gradient(108deg,#082c78,#0d56b8 57%,#062f80)!important;border-bottom:1px solid rgba(255,255,255,.17);}
+#computerInventoryOverlayV38.v67-enabled .computer-v38-body{position:relative;min-height:0;overflow:auto!important;gap:10px!important;}
+/* Never render the legacy menu or visible rental tabs. Their real event handlers remain behind the scenes. */
+#computerInventoryOverlayV38.v67-enabled .computer-v38-mode-grid{display:none!important;}
+#computerInventoryOverlayV38.v67-enabled.v67-stage-main #computerToolbarV38,
+#computerInventoryOverlayV38.v67-enabled.v67-stage-main #computerSummaryV38,
+#computerInventoryOverlayV38.v67-enabled.v67-stage-main #rentalBulkMoveV57,
+#computerInventoryOverlayV38.v67-enabled.v67-stage-main .computer-v38-table-wrap,
+#computerInventoryOverlayV38.v67-enabled.v67-stage-rental #computerToolbarV38,
+#computerInventoryOverlayV38.v67-enabled.v67-stage-rental #computerSummaryV38,
+#computerInventoryOverlayV38.v67-enabled.v67-stage-rental #rentalBulkMoveV57,
+#computerInventoryOverlayV38.v67-enabled.v67-stage-rental .computer-v38-table-wrap{
+  display:none!important;
+}
+#computerInventoryOverlayV38.v67-enabled.v67-stage-table #computerToolbarV38 {display:flex!important;}
+#computerInventoryOverlayV38.v67-enabled.v67-stage-table #computerSummaryV38{display:flex!important;}
+#computerInventoryOverlayV38.v67-enabled.v67-stage-table .computer-v38-table-wrap{display:block!important;}
+#computerInventoryOverlayV38.v67-enabled.v67-stage-table #rentalBulkMoveV57{display:flex!important;}
+#computerInventoryOverlayV38.v67-enabled.v67-stage-table:has(.computer-v38-mode[data-mode="ict"].active) #rentalBulkMoveV57,
+#computerInventoryOverlayV38.v67-enabled.v67-stage-table:has(.computer-v38-mode[data-mode="pkpj"].active) #rentalBulkMoveV57{display:none!important;}
+#computerInventoryOverlayV38.v67-enabled.v67-stage-main .computer-v38-head-actions button:not(#computerCloseBtnV38),
+#computerInventoryOverlayV38.v67-enabled.v67-stage-rental .computer-v38-head-actions button:not(#computerCloseBtnV38){display:none!important;}
+#computerInventoryOverlayV38.v67-enabled .computer-v38-title small{display:none!important;}
+/* Stage 1: only three substantial illustrated tiles */
+#computerInventoryOverlayV38 .v67-main{display:none;flex-direction:column;gap:23px;padding:18px 14px 35px;max-width:1380px;width:100%;margin:0 auto;}
+#computerInventoryOverlayV38.v67-stage-main .v67-main,
+#computerInventoryOverlayV38.v67-stage-rental .v67-main{display:flex;}
+#computerInventoryOverlayV38 .v67-intro{display:flex;align-items:center;gap:18px;padding:6px 0 0 10px;}
+#computerInventoryOverlayV38 .v67-intro-icon{flex:0 0 74px;width:74px;height:74px;display:grid;place-items:center;border-radius:20px;background:linear-gradient(145deg,#229cf8,#0a65da);color:#fff;font-size:32px;box-shadow:0 9px 0 rgba(3,73,170,.13),0 17px 28px rgba(10,101,218,.19);}
+#computerInventoryOverlayV38 .v67-kicker{font-size:12px;font-weight:900;color:#26518c;letter-spacing:.13em;text-transform:uppercase;}
+#computerInventoryOverlayV38 .v67-intro h3{margin:5px 0 6px;color:#0c2559;font-size:clamp(21px,2.3vw,34px);font-weight:900;line-height:1.14;}
+#computerInventoryOverlayV38 .v67-intro p{margin:0;color:#536785;font-size:13px;font-weight:600;}
+#computerInventoryOverlayV38 .v67-main-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+#computerInventoryOverlayV38 .v67-card{appearance:none;border:1px solid rgba(255,255,255,.5)!important;position:relative;min-height:245px;display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center;gap:5px;overflow:hidden;text-align:left;padding:22px 25px 24px 16px!important;border-radius:26px!important;box-shadow:inset 0 2px rgba(255,255,255,.27),inset 0 -4px rgba(0,0,0,.11),0 10px 0 rgba(19,44,108,.08),var(--v67-shadow)!important;color:#fff;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;isolation:isolate;}
+#computerInventoryOverlayV38 .v67-card:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,rgba(255,255,255,.31) 0%,transparent 45%,rgba(0,0,0,.08) 100%);pointer-events:none;z-index:-1;}
+#computerInventoryOverlayV38 .v67-card:after{content:"";position:absolute;width:180px;height:180px;top:-90px;right:-35px;transform:rotate(30deg);border:27px solid rgba(255,255,255,.12);border-radius:25px;z-index:-1;}
+#computerInventoryOverlayV38 .v67-card:hover{transform:translateY(-4px)!important;filter:saturate(1.08);box-shadow:inset 0 2px rgba(255,255,255,.26),0 12px 0 rgba(19,44,108,.07),0 27px 38px rgba(12,55,128,.22)!important;}
+#computerInventoryOverlayV38 .v67-card:active{transform:translateY(1px)!important;}
+#computerInventoryOverlayV38 .v67-card-rental{background:linear-gradient(128deg,#19a2ff 0%,#126fea 60%,#0951c5 100%)!important;}
+#computerInventoryOverlayV38 .v67-card-ict{background:linear-gradient(128deg,#44d979 0%,#17b853 65%,#078741 100%)!important;}
+#computerInventoryOverlayV38 .v67-card-pkpj{background:linear-gradient(125deg,#b763ff 0%,#8d32e2 50%,#6524bc 100%)!important;}
+#computerInventoryOverlayV38 .v67-device-svg{width:100%;height:155px;filter:drop-shadow(0 15px 11px rgba(2,27,75,.22));}
+#computerInventoryOverlayV38 .v67-card-copy{min-width:0;display:grid;gap:12px;}
+#computerInventoryOverlayV38 .v67-card-copy strong{display:block;color:#fff;font-size:clamp(20px,1.7vw,29px);font-weight:900;line-height:1.3;letter-spacing:-.025em;text-shadow:0 2px 6px rgba(0,0,0,.07);}
+#computerInventoryOverlayV38 .v67-card-chevron{font:900 32px/1 Arial,sans-serif;width:41px;height:41px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0e55bf;font-size:18px;box-shadow:0 4px 8px rgba(0,35,95,.19);}
+#computerInventoryOverlayV38 .v67-card-ict .v67-card-chevron{color:#07924a;}
+#computerInventoryOverlayV38 .v67-card-pkpj .v67-card-chevron{color:#7428c6;}
+#computerInventoryOverlayV38 .v67-card:focus-visible,#computerInventoryOverlayV38 .v67-small-card:focus-visible{outline:4px solid #fbba43!important;outline-offset:4px;}
+/* Stage 2: a nested rental-choices popup over the three categories, without any table */
+#computerInventoryOverlayV38 .v67-rental-picker{display:none;position:absolute;inset:0;z-index:20;background:rgba(16,45,98,.30);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:24px;align-items:center;justify-content:center;overflow:auto;}
+#computerInventoryOverlayV38.v67-stage-rental .v67-rental-picker{display:flex;}
+#computerInventoryOverlayV38 .v67-rental-dialog{width:min(1070px,100%);margin:auto;background:linear-gradient(150deg,#ffffff,#f6f9ff);border:1px solid #d7e4fb;border-radius:25px;box-shadow:0 26px 55px rgba(5,28,77,.30),0 3px 0 rgba(255,255,255,.7) inset;overflow:hidden;}
+#computerInventoryOverlayV38 .v67-rental-head{min-height:103px;padding:18px 30px;background:linear-gradient(112deg,#218ef4,#1369d9 58%,#103b94);display:flex;align-items:center;gap:16px;color:#fff;}
+#computerInventoryOverlayV38 .v67-rental-icon{width:57px;height:57px;display:grid;place-items:center;flex:0 0 57px;background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.23);border-radius:16px;font-size:29px;box-shadow:0 8px 15px rgba(6,40,97,.13);}
+#computerInventoryOverlayV38 .v67-rental-head h3{flex:1;font-size:25px;font-weight:900;margin:0;color:#fff;}
+#computerInventoryOverlayV38 .v67-dialog-x{width:40px;min-height:40px;border-radius:50%;background:rgba(8,52,119,.4);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:19px;padding:0;}
+#computerInventoryOverlayV38 .v67-rental-help{text-align:center;background:#e8f2ff;color:#24466e;margin:24px auto 18px;padding:12px 18px;border-radius:13px;max-width:490px;font-weight:800;font-size:13px;}
+#computerInventoryOverlayV38 .v67-rental-help i{color:#1674ea;margin-right:7px;}
+#computerInventoryOverlayV38 .v67-rental-cards{padding:6px 30px 27px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+#computerInventoryOverlayV38 .v67-small-card{position:relative;min-height:190px;border-radius:22px!important;border:1px solid rgba(255,255,255,.32)!important;padding:18px 14px!important;display:grid;grid-template-columns:41% 1fr;align-items:center;gap:10px;color:#fff;text-align:left;box-shadow:inset 0 2px rgba(255,255,255,.32),inset 0 -4px rgba(0,0,0,.09),0 7px 0 rgba(18,43,92,.07),0 17px 24px rgba(20,57,113,.14);transition:transform .16s ease,box-shadow .16s ease;}
+#computerInventoryOverlayV38 .v67-small-card:hover{transform:translateY(-3px);box-shadow:inset 0 2px rgba(255,255,255,.35),0 10px 0 rgba(18,43,92,.06),0 23px 30px rgba(20,57,113,.19);}
+#computerInventoryOverlayV38 .v67-small-card.pc{background:linear-gradient(135deg,#35bdf7,#0876d1)!important;}
+#computerInventoryOverlayV38 .v67-small-card.hynik{background:linear-gradient(135deg,#ffb35a,#fb7e27 62%,#ea5415)!important;}
+#computerInventoryOverlayV38 .v67-small-card.starza{background:linear-gradient(135deg,#cb69fb,#912fd7 60%,#7215b6)!important;}
+#computerInventoryOverlayV38 .v67-small-card .v67-device-svg{height:125px;}
+#computerInventoryOverlayV38 .v67-small-card b{font-size:clamp(18px,1.35vw,23px);line-height:1.25;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.10);}
+#computerInventoryOverlayV38 .v67-small-chevron{font:900 28px/1 Arial,sans-serif;position:absolute;right:13px;bottom:13px;display:grid;place-items:center;color:#1469bc;background:#fff;border-radius:50%;width:30px;height:30px;box-shadow:0 3px 7px rgba(0,27,79,.17)}
+#computerInventoryOverlayV38 .v67-small-card.hynik .v67-small-chevron{color:#df6014;}
+#computerInventoryOverlayV38 .v67-small-card.starza .v67-small-chevron{color:#7e25b5;}
+#computerInventoryOverlayV38 .v67-small-count{position:absolute;top:12px;right:13px;color:#fff;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.21);border-radius:999px;min-width:28px;height:25px;padding:3px 7px;font-size:11px;display:grid;place-items:center;font-weight:900}
+#computerInventoryOverlayV38 .v67-rental-foot{padding:0 30px 24px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+#computerInventoryOverlayV38 .v67-rental-foot button{background:#f3f7ff;border:1px solid #dbe6f6;color:#2556a0;min-height:36px;padding:7px 12px;}
+#computerInventoryOverlayV38 .v67-unset{display:none!important;}
+#computerInventoryOverlayV38 .v67-unset.visible{display:inline-flex!important;align-items:center;gap:6px;}
+/* Stage 3: original full-width table, now with an accessible back trail */
+#computerInventoryOverlayV38 .v67-table-head{display:none;align-items:center;flex-wrap:wrap;gap:12px;padding:8px 12px;border-radius:13px;background:linear-gradient(105deg,#ffffff,#eff6ff);border:1px solid #d8e5fa;box-shadow:0 3px 12px rgba(29,78,148,.07);}
+#computerInventoryOverlayV38.v67-stage-table .v67-table-head{display:flex;}
+#computerInventoryOverlayV38 .v67-back{padding:8px 12px;background:#e4efff;color:#1a56b4;border:1px solid #bdd5fb;border-radius:9px;display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:11px;}
+#computerInventoryOverlayV38 .v67-back:hover{background:#d8e9ff;}
+#computerInventoryOverlayV38 .v67-detail-label{display:flex;gap:9px;align-items:center;min-width:0;flex:1;color:var(--v67-ink);font-weight:900;font-size:15px;}
+#computerInventoryOverlayV38 .v67-detail-label i{width:35px;height:35px;display:grid;place-items:center;background:linear-gradient(140deg,#3389f2,#0a5fcd);border-radius:10px;color:#fff;box-shadow:0 3px 7px rgba(10,95,205,.18);}
+#computerInventoryOverlayV38 .v67-detail-label.pkpj i{background:linear-gradient(140deg,#a55ae9,#7633be);}
+#computerInventoryOverlayV38 .v67-detail-label.ict i{background:linear-gradient(140deg,#35c87b,#088e54);}
+#computerInventoryOverlayV38 .v67-change{padding:8px 12px;border-radius:8px;background:#fff;border:1px solid #b8cffa;color:#1d5eba;font-weight:800;font-size:11px;}
+#computerInventoryOverlayV38 .v67-table-head .v67-change[hidden]{display:none!important;}
+#computerInventoryOverlayV38.v67-stage-main .v67-table-head,
+#computerInventoryOverlayV38.v67-stage-rental .v67-table-head{display:none!important;}
+#computerInventoryOverlayV38.v67-stage-table .v67-main{display:none!important;}
+#computerInventoryOverlayV38.v67-stage-table .v67-rental-picker{display:none!important;}
+@media(max-width:1150px){
+ #computerInventoryOverlayV38 .v67-card{min-height:205px;padding:16px!important;grid-template-columns:39% 1fr}
+ #computerInventoryOverlayV38 .v67-card-copy strong{font-size:21px}
+ #computerInventoryOverlayV38 .v67-device-svg{height:122px}
+ #computerInventoryOverlayV38 .v67-small-card{min-height:155px;grid-template-columns:37% 1fr}
+ #computerInventoryOverlayV38 .v67-small-card .v67-device-svg{height:103px}
+}
+@media(max-width:790px){
+ #computerInventoryOverlayV38 .v67-main-cards{grid-template-columns:1fr;gap:12px}
+ #computerInventoryOverlayV38 .v67-card{min-height:132px;max-height:174px;grid-template-columns:145px 1fr}
+ #computerInventoryOverlayV38 .v67-card .v67-device-svg{height:112px}
+ #computerInventoryOverlayV38 .v67-rental-cards{grid-template-columns:1fr;padding:8px 15px 16px;gap:11px}
+ #computerInventoryOverlayV38 .v67-small-card{min-height:108px;grid-template-columns:120px 1fr;padding:10px!important}
+ #computerInventoryOverlayV38 .v67-small-card .v67-device-svg{height:88px}
+ #computerInventoryOverlayV38 .v67-rental-head{padding:14px 18px;min-height:75px}
+ #computerInventoryOverlayV38 .v67-rental-head h3{font-size:19px}
+ #computerInventoryOverlayV38 .v67-rental-picker{padding:8px}
+ #computerInventoryOverlayV38 .v67-rental-dialog{max-height:96dvh;overflow:auto}
+ #computerInventoryOverlayV38 .v67-rental-help{margin:14px 12px;padding:9px 11px;font-size:11px}
+ #computerInventoryOverlayV38 .v67-intro{padding:2px 0 0;gap:13px}
+ #computerInventoryOverlayV38 .v67-intro-icon{width:55px;height:55px;flex-basis:55px;font-size:25px;border-radius:13px}
+ #computerInventoryOverlayV38 .v67-intro h3{font-size:21px}
+ #computerInventoryOverlayV38 .v67-intro p{font-size:11px}
+ #computerInventoryOverlayV38 .v67-main{padding:7px 0 25px;gap:18px}
+ #computerInventoryOverlayV38 .v67-table-head{gap:8px}
+ #computerInventoryOverlayV38 .v67-detail-label{order:0;flex:1 1 140px;font-size:12px}
+ #computerInventoryOverlayV38 .v67-back{padding:7px 9px;font-size:10px}
+ #computerInventoryOverlayV38 .v67-change{width:100%;order:3}
+}
+@media(max-width:440px){
+ #computerInventoryOverlayV38 .v67-card{grid-template-columns:110px 1fr;min-height:120px}
+ #computerInventoryOverlayV38 .v67-card .v67-device-svg{height:93px}
+ #computerInventoryOverlayV38 .v67-card-copy strong{font-size:17px}
+ #computerInventoryOverlayV38 .v67-card-chevron{width:29px;height:29px;font-size:12px}
+ #computerInventoryOverlayV38 .v67-small-card{grid-template-columns:90px 1fr}
+ #computerInventoryOverlayV38 .v67-small-card .v67-device-svg{height:70px}
+ #computerInventoryOverlayV38 .v67-small-card b{font-size:16px}
+ #computerInventoryOverlayV38 .v67-small-chevron{right:8px;bottom:8px}
+}
+@media(prefers-reduced-motion:reduce){#computerInventoryOverlayV38 .v67-card,#computerInventoryOverlayV38 .v67-small-card{transition:none!important}}
+</style>
+<script id="pkpjV67ThreeStageLogic">
+(function(){
+ 'use strict';
+ var rootId='computerInventoryOverlayV38';
+ var currentView='main';
+ var currentType='';
+ var ready=false;
+ function q(sel,ctx){return (ctx||document).querySelector(sel)}
+ function gid(id){return document.getElementById(id)}
+ function artwork(type){
+   if(type==='desktop')return '<svg class="v67-device-svg" viewBox="0 0 190 130" aria-hidden="true" focusable="false"><defs><linearGradient id="v67desk" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#dffaff"/><stop offset="1" stop-color="#3b96ec"/></linearGradient></defs><rect x="16" y="10" width="128" height="92" rx="9" fill="#173b79" stroke="#84cdff" stroke-width="3"/><rect x="25" y="19" width="110" height="74" rx="5" fill="url(#v67desk)"/><path d="M31 80L129 22" stroke="#fff" opacity=".35" stroke-width="12"/><path d="M81 102h12v11H70v5h37v-5H89v-11" fill="#d9e9ff"/><rect x="150" y="31" width="25" height="92" rx="5" fill="#09275b" stroke="#6db8fb" stroke-width="2"/><circle cx="162" cy="100" r="4" fill="#53d1ff"/><path d="M155 44h15" stroke="#78bfff" stroke-width="3"/></svg>';
+   if(type==='assets')return '<svg class="v67-device-svg" viewBox="0 0 190 130" aria-hidden="true" focusable="false"><rect x="14" y="53" width="71" height="63" rx="8" fill="#f4b45f" stroke="#9a5620" stroke-width="3"/><path d="M14 65h71M49 53v63" stroke="#cb8640" stroke-width="3"/><rect x="33" y="32" width="67" height="44" rx="7" fill="#ffdca5" stroke="#9a5620" stroke-width="3"/><path d="M33 46h67M66 32v44" stroke="#daaf6b" stroke-width="3"/><rect x="95" y="14" width="77" height="104" rx="9" fill="#f1f8ff" stroke="#1d4f8e" stroke-width="5"/><rect x="113" y="6" width="40" height="17" rx="5" fill="#2c65ab"/><path d="M107 44l6 6 10-12m-16 31 6 6 10-12m-16 31 6 6 10-12" stroke="#19b985" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M131 44h26M131 69h26M131 94h26" stroke="#73a2d8" stroke-width="4" stroke-linecap="round"/></svg>';
+   return '<svg class="v67-device-svg" viewBox="0 0 190 130" aria-hidden="true" focusable="false"><defs><linearGradient id="v67lap" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e6ffff"/><stop offset=".52" stop-color="#70b9ff"/><stop offset="1" stop-color="#3b64d8"/></linearGradient></defs><rect x="22" y="7" width="149" height="100" rx="10" fill="#123b78" stroke="#a5ddff" stroke-width="4"/><rect x="31" y="17" width="131" height="81" rx="5" fill="url(#v67lap)"/><path d="M38 89L157 22" stroke="#fff" stroke-width="14" opacity=".19"/><path d="M5 107h182l-15 16H20Z" fill="#d8edff" stroke="#639ad5" stroke-width="2"/><path d="M82 108h29l5 5H76Z" fill="#8eadd9"/></svg>';
+ }
+ function mainHTML(){return '<section class="v67-main" id="v67MainView" aria-label="Pilih kategori komputer">'+
+   '<div class="v67-intro"><div class="v67-intro-icon"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><rect x="7" y="7" width="26" height="20" rx="3" fill="none" stroke="white" stroke-width="3"/><path d="M4 32h32l-4 4H8Z" fill="white"/></svg></div><div><div class="v67-kicker">PENGURUSAN ASET ICT</div><h3>Pilih Kategori PC / Laptop</h3><p>Pilih satu kategori untuk melihat maklumat aset.</p></div></div>'+
+   '<div class="v67-main-cards">'+
+     '<button type="button" class="v67-card v67-card-rental" data-v67-category="sewaan">'+artwork('laptop')+'<span class="v67-card-copy"><strong>PC / Laptop<br>Sewaan</strong><span class="v67-card-chevron" aria-hidden="true">&#8250;</span></span></button>'+
+     '<button type="button" class="v67-card v67-card-ict" data-v67-category="ict">'+artwork('desktop')+'<span class="v67-card-copy"><strong>PC / Laptop<br>ICT</strong><span class="v67-card-chevron" aria-hidden="true">&#8250;</span></span></button>'+
+     '<button type="button" class="v67-card v67-card-pkpj" data-v67-category="pkpj">'+artwork('assets')+'<span class="v67-card-copy"><strong>Aset Pembelian<br>PKPJ</strong><span class="v67-card-chevron" aria-hidden="true">&#8250;</span></span></button>'+
+   '</div></section>';
+ }
+ function rentalHTML(){return '<section id="v67RentalPicker" class="v67-rental-picker" aria-label="Pilih jenis sewaan"><div class="v67-rental-dialog" role="dialog" aria-label="Jenis PC dan Laptop Sewaan">'+
+   '<div class="v67-rental-head"><span class="v67-rental-icon"><svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true"><rect x="7" y="7" width="26" height="20" rx="3" fill="none" stroke="white" stroke-width="3"/><path d="M4 32h32l-4 4H8Z" fill="white"/></svg></span><h3>PC / Laptop Sewaan</h3><button class="v67-dialog-x" type="button" id="v67RentalClose" title="Kembali ke kategori" aria-label="Kembali ke kategori">&times;</button></div>'+
+   '<div class="v67-rental-help">&#9432; Klik salah satu pilihan untuk lihat senarai</div>'+
+   '<div class="v67-rental-cards">'+
+    '<button type="button" class="v67-small-card pc" data-v67-rental="pc">'+artwork('desktop')+'<b>PC<br>Sewaan</b><span class="v67-small-count" id="v67PcCount">0</span><span class="v67-small-chevron" aria-hidden="true">&#8250;</span></button>'+
+    '<button type="button" class="v67-small-card hynik" data-v67-rental="hynik">'+artwork('laptop')+'<b>Laptop<br>Sewaan<br>Hynik</b><span class="v67-small-count" id="v67HynikCount">0</span><span class="v67-small-chevron" aria-hidden="true">&#8250;</span></button>'+
+    '<button type="button" class="v67-small-card starza" data-v67-rental="starza">'+artwork('laptop')+'<b>Laptop<br>Sewaan<br>Starza</b><span class="v67-small-count" id="v67StarzaCount">0</span><span class="v67-small-chevron" aria-hidden="true">&#8250;</span></button>'+
+   '</div><div class="v67-rental-foot"><button type="button" id="v67Unset" class="v67-unset"><i class="fa-solid fa-circle-question"></i> Belum Ditetapkan</button><button type="button" id="v67RentalBack">&#8592; Kembali</button></div></div></section>';
+ }
+ function tableHTML(){return '<div class="v67-table-head" id="v67TableHead">'+
+   '<button type="button" class="v67-back" id="v67BackMain">&#8592; Kategori</button>'+
+   '<div id="v67DetailLabel" class="v67-detail-label"><i class="fa-solid fa-laptop"></i><span id="v67DetailText">Senarai Aset</span></div>'+
+   '<button type="button" class="v67-change" id="v67ChangeRental" hidden><i class="fa-solid fa-arrow-right-arrow-left"></i> Pilih Sewaan Lain</button></div>';
+ }
+ function ensure(){
+   var overlay=gid(rootId);if(!overlay)return null;
+   var body=q('.computer-v38-body',overlay),modal=q('.computer-v38-modal',overlay);
+   if(!body||!modal)return null;
+   if(gid('v67MainView'))return overlay;
+   body.insertAdjacentHTML('afterbegin',mainHTML()+tableHTML());
+   modal.insertAdjacentHTML('beforeend',rentalHTML());
+   overlay.classList.add('v67-enabled');
+   overlay.addEventListener('click',function(ev){
+     var cat=ev.target.closest('[data-v67-category]');if(cat){ev.preventDefault();chooseCategory(cat.dataset.v67Category);return;}
+     var rent=ev.target.closest('[data-v67-rental]');if(rent){ev.preventDefault();chooseRental(rent.dataset.v67Rental);return;}
+     if(ev.target.closest('#v67RentalClose,#v67RentalBack,#v67BackMain')){ev.preventDefault();showStage('main');return;}
+     if(ev.target.closest('#v67ChangeRental')){ev.preventDefault();chooseCategory('sewaan');return;}
+     if(ev.target.closest('#v67Unset')){ev.preventDefault();chooseRental('unset');return;}
+   });
+   overlay.addEventListener('keydown',function(ev){
+      if(ev.key==='Escape'&&currentView==='rental'){ev.stopPropagation();ev.preventDefault();showStage('main');}
+   });
+   return overlay;
+ }
+ function showStage(stage){
+   var overlay=ensure();if(!overlay)return;
+   currentView=stage;
+   overlay.classList.remove('v67-stage-main','v67-stage-rental','v67-stage-table');
+   overlay.classList.add('v67-stage-'+stage);
+   var body=q('.computer-v38-body',overlay);if(body)body.scrollTop=0;
+   if(stage==='main'){
+     currentType='';overlay.classList.remove('v65-menu-open');
+   }
+   if(stage==='rental'){
+     refreshCounts();
+     var button=gid('v67RentalClose');if(button)button.focus({preventScroll:true});
+   }
+ }
+ function clickMode(mode){
+   var overlay=gid(rootId);if(!overlay)return;
+   var b=q('.computer-v38-mode[data-mode="'+mode+'"]',overlay);
+   if(b) b.click();
+ }
+ function refreshCounts(){
+   var ids=[['pc','#rentalTabsV38 [data-tab="pc"]','v67PcCount'],['hynik','#rentalTabsV38 [data-tab="laptop"][data-provider="Hynik"]','v67HynikCount'],['starza','#rentalTabsV38 [data-tab="laptop"][data-provider="Starza"]','v67StarzaCount']];
+   if(typeof window.renderRentalV56==='function')try{window.renderRentalV56();}catch(e){console.warn('Kiraan Sewaan belum sedia:',e)}
+   ids.forEach(function(t){var tab=q(t[1]),count=tab&&q('.computer-v56-count',tab),target=gid(t[2]);if(target)target.textContent=count?count.textContent.trim():'0';});
+   var unset=q('#rentalTabsV38 [data-provider="unset"]');
+   var link=gid('v67Unset');if(link){link.classList.toggle('visible',!!unset);link.textContent=unset?'Belum Ditetapkan ('+((q('.computer-v56-count',unset)||{}).textContent||'').trim()+')':'';}
+ }
+ function chooseCategory(cat){
+   if(cat==='sewaan'){clickMode('sewaan');showStage('rental');return;}
+   clickMode(cat);
+   currentType=cat;
+   updateLabel(cat==='ict'?'PC / Laptop ICT':'Aset Pembelian PKPJ',cat);
+   showStage('table');
+   window.setTimeout(applyResponsiveLabels,65);
+ }
+ function updateLabel(value,type){
+   var t=gid('v67DetailText');if(t)t.textContent=value;
+   var label=gid('v67DetailLabel');if(label){label.className='v67-detail-label '+(type==='ict'?'ict':type==='pkpj'?'pkpj':'');var icon=q('i',label);if(icon)icon.className=type==='ict'?'fa-solid fa-computer':type==='pkpj'?'fa-solid fa-boxes-stacked':'fa-solid fa-laptop';}
+   var c=gid('v67ChangeRental');if(c)c.hidden=type!=='sewaan';
+ }
+ function applyResponsiveLabels(){
+   var table=q('#computerContentV38 table');if(!table)return;
+   var headers=Array.from(table.querySelectorAll('thead th')).map(function(x){return (x.textContent||'').trim();});
+   if(!headers.length)return;
+   table.querySelectorAll('tbody tr').forEach(function(tr){Array.from(tr.children).forEach(function(cell,i){if(cell.tagName==='TD'&&!cell.hasAttribute('data-label'))cell.setAttribute('data-label',headers[i]||'Maklumat');});});
+ }
+ function chooseRental(kind){
+   clickMode('sewaan');
+   if(typeof window.renderRentalV56==='function')try{window.renderRentalV56();}catch(e){}
+   var selector=kind==='pc'?'#rentalTabsV38 [data-tab="pc"]':kind==='unset'?'#rentalTabsV38 [data-provider="unset"]':kind==='hynik'?'#rentalTabsV38 [data-tab="laptop"][data-provider="Hynik"]':'#rentalTabsV38 [data-tab="laptop"][data-provider="Starza"]';
+   var tab=q(selector);
+   if(!tab){alert('Pilihan belum tersedia. Cuba buka semula menu Sewaan.');return;}
+   tab.click();
+   currentType='sewaan';
+   var label=kind==='pc'?'PC Sewaan':kind==='hynik'?'Laptop Sewaan Hynik':kind==='starza'?'Laptop Sewaan Starza':'Laptop Sewaan Belum Ditetapkan';
+   updateLabel(label,'sewaan');
+   var overlay=gid(rootId);if(overlay){overlay.classList.remove('v65-pick-first','v65-menu-open');overlay.classList.add('v65-chosen');}
+   showStage('table');
+   if(typeof window.renderRentalV56==='function')window.renderRentalV56();
+   applyResponsiveLabels();
+   // One deferred refresh allows legacy rental renderer to settle, with no continuous polling.
+   window.setTimeout(function(){if(currentView==='table'&&currentType==='sewaan'){
+     var current=q(selector);if(current&&!current.classList.contains('active'))current.click();
+     if(typeof window.renderRentalV56==='function')window.renderRentalV56();
+     applyResponsiveLabels();
+   }},70);
+ }
+ var previous=window.openComputerInventoryV38;
+ if(typeof previous==='function'&&!previous.__v67){
+   var wrapped=function(){
+     var result=previous.apply(this,arguments);
+     ensure();
+     showStage('main');
+     var o=gid(rootId);if(o){o.classList.remove('v65-pick-first','v65-menu-open');}
+     return result;
+   };
+   wrapped.__v67=true;
+   window.openComputerInventoryV38=wrapped;
+ }
+ // Let the original V38 opener create its elements on demand; no MutationObserver or timer loop.
+ if(gid(rootId)){ensure();showStage('main');}
+})();
+</script>
 </body>
 </html>
