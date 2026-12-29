@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sistem Inventori Unit IT PKPJ</title>
+<link rel="icon" type="image/png" href="./PKPJ.png?v=71">
+<link rel="apple-touch-icon" href="./PKPJ.png?v=71">
 <!-- UI Master-Detail 2026: fungsi asal dikekalkan -->
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -2654,13 +2656,13 @@ body.api-offline-mode .enterprise-dashboard-footer span:last-child{color:#be123c
     </div>
 
     <div class="inventory-type-grid">
-      <button type="button" class="inventory-type-card inventory-type-card-set" onclick="selectComputerSet()">
+      <button type="button" class="inventory-type-card inventory-type-card-set" onclick="openRoute72('Set Komputer')">
         <span class="inventory-type-icon"><i class="fa-solid fa-computer"></i></span>
         <span class="inventory-type-copy"><b>Set Komputer</b><small>PC / CPU + Monitor + Keyboard + Mouse</small></span>
         <span class="inventory-type-badge">Disyorkan</span>
       </button>
 
-      <button type="button" class="inventory-type-card" onclick="selectInventoryType('Laptop')">
+      <button type="button" class="inventory-type-card" onclick="openRoute72('Laptop')">
         <span class="inventory-type-icon"><i class="fa-solid fa-laptop"></i></span>
         <span class="inventory-type-copy"><b>Laptop</b><small>Komputer mudah alih</small></span>
       </button>
@@ -12537,11 +12539,12 @@ body.inventory-entry-v39-open,body.inventory-import-v39-open{overflow:hidden!imp
   function meaningful(v){var x=s(v);return (!x||/^(tiada|tidak berkaitan|n\/a)$/i.test(x))?"":x;}
 
   function ensureExtraUi(){
-    var overlay=document.getElementById("computerInventoryOverlayV38");if(!overlay)return;
+    var overlay=document.getElementById("computerInventoryOverlayV38");if(overlay){
     var pkpjBtn=overlay.querySelector('[data-mode="pkpj"]');
     if(pkpjBtn){var b=pkpjBtn.querySelector("b"),sm=pkpjBtn.querySelector("small");if(b)b.textContent="Aset Pembelian PKPJ";if(sm)sm.textContent="Format khas pembelian PKPJ + import Excel";}
     var head=overlay.querySelector(".computer-v38-head-actions");
     if(head&&!document.getElementById("pkpjManualBtnV41")){var m=document.createElement("button");m.id="pkpjManualBtnV41";m.type="button";m.className="pkpj-v41-btn pkpj-v41-manual-btn";m.innerHTML='<i class="fa-solid fa-plus"></i> Tambah Manual PKPJ';m.style.display="none";head.insertBefore(m,head.firstChild);m.addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();openManualV41();});}
+    }
     if(!document.getElementById("pkpjPurchaseExcelInputV41")){var inp=document.createElement("input");inp.id="pkpjPurchaseExcelInputV41";inp.type="file";inp.accept=".xlsx,.xls,.csv";inp.hidden=true;document.body.appendChild(inp);inp.addEventListener("change",function(){var f=this.files&&this.files[0];if(f)importFileV41(f);this.value="";});}
     if(!document.getElementById("pkpjManualOverlayV41")){
       var mo=document.createElement("div");mo.id="pkpjManualOverlayV41";mo.className="pkpj-v41-overlay";mo.innerHTML='<div class="pkpj-v41-modal"><div class="pkpj-v41-head"><h3><i class="fa-solid fa-landmark"></i> Aset Pembelian PKPJ - Masuk Manual</h3><button type="button" class="pkpj-v41-close" id="pkpjManualCloseV41">Tutup</button></div><div class="pkpj-v41-body"><form id="pkpjManualFormV41"><input type="hidden" name="row" value=""><div class="pkpj-v41-grid">'+
@@ -12653,7 +12656,7 @@ body.inventory-entry-v39-open,body.inventory-import-v39-open{overflow:hidden!imp
     if(typeof submitHiddenForm!=="function"||typeof waitSaveResultFast!=="function")throw new Error("Enjin simpan inventori tidak tersedia.");submitHiddenForm(rec);var out=await waitSaveResultFast(requestId);if(!out||out.status!=="OK")throw new Error((out&&out.message)||"Gagal simpan Aset Pembelian PKPJ");return out;
   }
   function recordFromForm(fd){var d=Object.fromEntries(fd);var row=d.row;delete d.row;d.tahun=s(d.tahun)||currentYear();d.namaStaff=s(d.namaStaff);d.namaPemegang=d.namaStaff;d.nama=d.namaStaff;d.jenisPerkakasan=s(d.jenisPembelianPkpj)==="Laptop"?"Laptop":"CPU";d.kategori="PKPJ";d.jenama="TIADA";d.model=s(d.model)||"TIADA";d.noSiri=s(d.noSiri)||"TIADA";d.tagAset="TIADA";d.lokasi=s(d.lokasi)||"Pejabat PKPJ";d.status=s(d.status)||"Baik";d.tarikh=s(d.tarikh)||today();d.pembekal="TIADA";d.noInventori="";d.kuantiti="1";d.gambar="";d.catatan="Aset Pembelian PKPJ";d.kumpulanPkpj=d.kumpulanPkpj||("PKPJ-"+Date.now()+"-"+Math.floor(Math.random()*99999));d.sumberImport=d.sumberImport||"Manual Aset Pembelian PKPJ";return {row:row,data:d};}
-  async function saveManualV41(ev){ev.preventDefault();var f=ev.currentTarget,p=recordFromForm(new FormData(f)),btn=f.querySelector('[type="submit"]');if(!p.data.namaStaff||!meaningful(p.data.model)||!meaningful(p.data.noSiri)){alert("NAMA, MODEL dan NO. SIRI / NO. DAFTAR ASET wajib diisi.");return;}if(btn)btn.disabled=true;try{if(typeof showSaveMotionV29==="function")showSaveMotionV29("Aset Pembelian PKPJ","Menyimpan rekod...");await saveStaffOneV41(p.data);await saveRecordV41(p.data,p.row);await reloadV41();if(typeof finishSaveMotionV29==="function")await finishSaveMotionV29("Aset PKPJ berjaya disimpan");closeManualV41();renderPkpjV41();if(typeof showToast==="function")showToast("Aset Pembelian PKPJ berjaya disimpan");}catch(err){console.error(err);if(typeof failSaveMotionV29==="function")failSaveMotionV29(err.message||String(err));alert("Gagal simpan: "+(err.message||err));}finally{if(btn)btn.disabled=false;}}
+  async function saveManualV41(ev){ev.preventDefault();var f=ev.currentTarget,p=recordFromForm(new FormData(f)),btn=f.querySelector('[type="submit"]');if(!p.data.namaStaff||!meaningful(p.data.model)||!meaningful(p.data.noSiri)){alert("NAMA, MODEL dan NO. SIRI / NO. DAFTAR ASET wajib diisi.");return;}if(btn)btn.disabled=true;try{if(typeof showSaveMotionV29==="function")showSaveMotionV29("Aset Pembelian PKPJ","Menyimpan rekod...");await saveStaffOneV41(p.data);await saveRecordV41(p.data,p.row);await reloadV41();if(typeof finishSaveMotionV29==="function")await finishSaveMotionV29("Aset PKPJ berjaya disimpan");closeManualV41();if(document.querySelector('#computerInventoryOverlayV38.show [data-mode="pkpj"].active'))renderPkpjV41();if(typeof showToast==="function")showToast("Aset Pembelian PKPJ berjaya disimpan");}catch(err){console.error(err);if(typeof failSaveMotionV29==="function")failSaveMotionV29(err.message||String(err));alert("Gagal simpan: "+(err.message||err));}finally{if(btn)btn.disabled=false;}}
   async function saveStaffOneV41(d){if(!d.namaStaff)return;try{await jsonp({action:"saveStaffRecords",staffRecordsJson:JSON.stringify([{namaStaff:d.namaStaff,noIC:d.noKpBaru||"",status:"Aktif",catatan:"Aset Pembelian PKPJ"}]),resetStaff:"NO",replaceStaff:"NO",catatan:"Aset Pembelian PKPJ",_ts:Date.now()});}catch(e){console.warn("Maklumat staff PKPJ tidak dapat dikemaskini",e);}}
   async function reloadV41(){try{if(typeof fastBootstrapLoad==="function")await fastBootstrapLoad({silent:true,fresh:true});else if(typeof refreshAll==="function")await refreshAll({clearForm:false,silent:true});}catch(e){console.warn(e);}}
 
@@ -13011,7 +13014,7 @@ body.inventory-entry-v39-open,body.inventory-import-v39-open{overflow:hidden!imp
     return Object.keys(unique).map(function(k){return unique[k]}).sort(function(a,b){return a.name.localeCompare(b.name,"ms",{sensitivity:"base"})});
   }
 
-  function filteredSets(){var tab=currentTab(),q=currentSearch();return rentalSets().filter(function(set){if(set.type!==tab)return false;if(!q)return true;var c=set.comp||{};return [set.name,set.email,c.cpu&&c.cpu.model,c.cpu&&c.cpu.noSiri,c.monitor&&c.monitor.model,c.monitor&&c.monitor.noSiri,c.keyboard&&c.keyboard.noSiri,c.mouse&&c.mouse.noSiri,c.laptop&&c.laptop.model,c.laptop&&c.laptop.noSiri,c.laptop&&c.laptop.pembekal].join(" ").toLowerCase().indexOf(q)>-1})}
+  function filteredSets(){var tab=currentTab(),q=currentSearch();return rentalSets().filter(function(set){if(set.type!==tab)return false;if(!q)return true;var c=set.comp||{};return [set.name,set.email,c.cpu&&c.cpu.model,c.cpu&&c.cpu.noSiri,c.monitor&&c.monitor.model,c.monitor&&c.monitor.noSiri,c.keyboard&&c.keyboard.noSiri,c.mouse&&c.mouse.noSiri,c.laptop&&c.laptop.model,c.laptop&&c.laptop.noSiri,c.laptop&&c.laptop.pembekal,c.cpu&&c.cpu.pembekal].join(" ").toLowerCase().indexOf(q)>-1})}
 
   function renderRental(){
     // V66: one renderer only. V47 must not overwrite vendor-aware V56 output.
@@ -13431,6 +13434,37 @@ body.inventory-entry-v39-open,body.inventory-import-v39-open{overflow:hidden!imp
   .v50-picker-paste{width:100%!important;margin-left:0!important;}
 }
 </style>
+<style>
+#route72{border:0;padding:0;width:min(460px,92vw);max-height:90dvh;border-radius:20px;color:#172554;background:white;box-shadow:0 24px 80px #091b4755;font-family:inherit}
+#route72::backdrop{background:#08173799}
+#route72 header{background:linear-gradient(120deg,#1e40af,#3730a3);padding:21px;color:white}
+#route72 h3{margin:4px 0 0;font-size:20px;color:white}
+#route72 small{font-weight:600;font-size:12px}
+#route72 section{display:grid;gap:10px;padding:16px}
+#route72 button{display:flex;align-items:center;text-align:left;gap:14px;padding:13px;border-radius:13px;background:#f8faff;border:1px solid #dce4fa;color:#172554;font:inherit;cursor:pointer;width:100%}
+#route72 button:focus-visible,#route72 button:hover{background:#eef2ff;border-color:#6366f1}
+#route72 button i{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#ffffff45,transparent),var(--c,#2563eb);box-shadow:inset 0 -3px #18206330,0 4px 7px #1e293b22;color:white;font-size:17px}
+#route72 button b{flex:1;font-size:14px}
+#route72 button small{display:block;margin-top:4px;font-weight:400;color:#526482}
+#route72 [hidden]{display:none!important}
+#route72 footer{padding:0 16px 16px}
+#route72 footer button{width:auto;padding:9px 16px;font-weight:bold}
+.v72-provider,.v72-missing{display:block;font-size:11px;color:#3345aa;margin-top:4px;font-weight:700}
+.v72-missing{color:#a33a08}
+</style>
+<dialog id="route72" aria-labelledby="title72">
+<header><small id="kind72"></small><h3 id="title72">Pilih kategori</h3></header>
+<section id="categories72">
+<button type="button" data-route="Sewaan"><i class="fa-solid fa-laptop"></i><b>PC / Laptop Sewaan<small>Pilih Hynik atau Starza</small></b>›</button>
+<button type="button" data-route="ICT"><i class="fa-solid fa-computer" style="--c:#0f766e"></i><b>PC / Laptop ICT<small>Daftar dalam senarai ICT</small></b>›</button>
+<button type="button" data-route="PKPJ"><i class="fa-solid fa-landmark" style="--c:#7c3aed"></i><b>PC / Laptop Pembelian PKPJ<small>Buka borang aset pembelian PKPJ</small></b>›</button>
+</section>
+<section id="providers72" hidden>
+<button type="button" data-provider72="Hynik"><i class="fa-solid fa-building" style="--c:#ea580c"></i><b>Hynik</b>›</button>
+<button type="button" data-provider72="Starza"><i class="fa-solid fa-building" style="--c:#9333ea"></i><b>Starza</b>›</button>
+</section>
+<footer><button type="button" id="back72">‹ Kembali</button></footer>
+</dialog>
 <script id="pkpjV50UniversalAssetLogic">
 (function(){
   "use strict";
@@ -13477,6 +13511,46 @@ body.inventory-entry-v39-open,body.inventory-import-v39-open{overflow:hidden!imp
     },80);
   }
 
+  // Pilihan dibuat sebelum borang asal dibuka.
+  let kind72="";
+  function step72(provider){
+    q("categories72").hidden=provider;
+    q("providers72").hidden=!provider;
+    q("title72").textContent=provider?"Pilih penyedia sewaan":"Pilih kategori";
+    q("kind72").textContent=kind72+(provider?" · Sewaan":"");
+    if(q("route72").open)q(provider?"providers72":"categories72").querySelector("button").focus();
+  }
+  window.openRoute72=function(kind){
+    kind72=kind;step72(false);q("route72").showModal();
+  };
+  function choose72(category,provider){
+    const laptop=kind72==="Laptop";
+    q("route72").close();
+    categoryContext="";
+    if(category==="PKPJ"){
+      openPkpjPurchaseFromPicker(laptop?"Laptop":"CPU");
+      return;
+    }
+    if(laptop)window.selectInventoryType("Laptop");else window.selectComputerSet();
+    const types=laptop?["Laptop"]:INVENTORY_COMPUTER_SET;
+    types.forEach(function(type){
+      const id=deviceId(type),cat=q("kategori_"+id),vendor=q("pembekal_"+id);
+      if(!cat)return;
+      setCardKategori(id,category,"");
+      cat.dataset.route72="yes";
+      if(vendor)vendor.value=provider||"";
+      cat.dispatchEvent(new Event("change",{bubbles:true}));
+    });
+    if(window.syncProviders72)window.syncProviders72();
+    if(typeof showToast==="function")showToast(kind72+" · "+category+(provider?" · "+provider:""));
+  }
+  q("route72").addEventListener("click",function(e){
+    const b=e.target.closest("button");if(!b)return;
+    if(b.id==="back72"){if(!q("providers72").hidden)step72(false);else q("route72").close();return}
+    if(b.dataset.route==="Sewaan"){step72(true);return}
+    if(b.dataset.provider72)choose72("Sewaan",b.dataset.provider72);
+    else if(b.dataset.route)choose72(b.dataset.route,"");
+  });
   function openPkpjPurchaseFromPicker(type){
     try{if(typeof closeInventoryTypePicker==="function")closeInventoryTypePicker();}catch(e){}
     if(typeof window.openPkpjPurchaseManualV41!=="function"){return false;}
@@ -13513,7 +13587,26 @@ body.inventory-entry-v39-open,body.inventory-import-v39-open{overflow:hidden!imp
     var wrapped=function(){
       var recs=baseCollect.apply(this,arguments);if(!Array.isArray(recs))return recs;
       var rental=recs.filter(function(r){return low(r&&r.kategori)==="sewaan"&&["cpu","monitor","keyboard","mouse","laptop"].indexOf(low(r&&r.jenisPerkakasan))>-1;});
-      if(rental.length){var existing=rental.map(function(r){return s(r.kumpulanSewaan);}).find(Boolean),gid=existing||("MANUAL-"+(rental.some(function(r){return low(r.jenisPerkakasan)==="laptop";})?"LAP":"PC")+"-"+Date.now());rental.forEach(function(r){r.kumpulanSewaan=gid;r.sumberImport=s(r.sumberImport)||"Manual V50";});}
+      if(rental.length&&!s(q("editingRow")&&q("editingRow").value)){
+        const cpu=rental.find(r=>low(r.jenisPerkakasan)==="cpu");
+        const laptop=rental.find(r=>low(r.jenisPerkakasan)==="laptop");
+        if([cpu,laptop].some(r=>r&&q("kategori_"+deviceId(r.jenisPerkakasan))?.dataset.route72&&!/^(Hynik|Starza)$/.test(s(r.pembekal)))){
+          alert("Sila pilih penyedia sewaan Hynik atau Starza.");return null;
+        }
+        const stamp=Date.now()+"-"+Math.floor(Math.random()*1000000);
+        const pcId="MANUAL-PC-"+stamp,lapId="MANUAL-LAP-"+stamp;
+        rental.forEach(function(r){
+          const j=low(r.jenisPerkakasan),isLap=j==="laptop"||(j==="mouse"&&!cpu&&!!laptop);
+          const main=isLap?laptop:cpu;
+          r.kumpulanSewaan=isLap?lapId:pcId;
+          if(main&&/^(Hynik|Starza)$/i.test(s(main.pembekal)))r.pembekal=main.pembekal;
+          r.sumberImport=s(r.sumberImport)||"Manual V72";
+        });
+      }
+      if(rental.length&&s(q("editingRow")&&q("editingRow").value)){
+        const oldRow=rows().find(x=>Number(x.row)===Number(q("editingRow").value));
+        if(oldRow)rental[0].kumpulanSewaan=s(oldRow.kumpulanSewaan);
+      }
       return recs;
     };wrapped.__v50=true;window.collectDevicePayloads=wrapped;
   }
@@ -14116,7 +14209,7 @@ body{color:var(--v51-text)!important;}
       if(!map[key])map[key]={key:key,type:type||"pc",name:holder,email:s(item.emailStaff),items:[]};
       map[key].items.push(item);if(!map[key].email&&item.emailStaff)map[key].email=s(item.emailStaff);
     });
-    var sets=Object.keys(map).map(function(k){var z=map[k],c={};z.items.forEach(function(i){c[low(i.jenisPerkakasan)]=i});z.comp=c;return z});
+    var sets=Object.keys(map).map(function(k){var z=map[k],c={};z.items.forEach(function(i){c[low(i.jenisPerkakasan)]=i});z.comp=c;if(c.laptop&&!c.cpu)z.type="laptop";else if(c.cpu)z.type="pc";return z});
     var unique={};
     sets.forEach(function(set){
       var c=set.comp||{},main=set.type==="laptop"?c.laptop:c.cpu;
@@ -14148,17 +14241,23 @@ body{color:var(--v51-text)!important;}
   function filtered(){var ch=activeChoice(),needle=searchText();return rentalSets().filter(function(set){
     if(ch.tab==="pc"&&set.type!=="pc")return false;
     if(ch.tab==="laptop"){if(set.type!=="laptop")return false;var p=mainProvider(set);if(ch.provider==="Hynik"&&p!=="hynik")return false;if(ch.provider==="Starza"&&p!=="starza")return false;if(ch.provider==="unset"&&p!=="unset")return false;}
-    if(!needle)return true;var c=set.comp||{};return [set.name,set.email,c.cpu&&c.cpu.model,c.cpu&&c.cpu.noSiri,c.monitor&&c.monitor.model,c.monitor&&c.monitor.noSiri,c.keyboard&&c.keyboard.noSiri,c.mouse&&c.mouse.noSiri,c.laptop&&c.laptop.model,c.laptop&&c.laptop.noSiri,c.laptop&&c.laptop.pembekal].join(" ").toLowerCase().indexOf(needle)>-1;
+    if(!needle)return true;var c=set.comp||{};return [set.name,set.email,c.cpu&&c.cpu.model,c.cpu&&c.cpu.noSiri,c.monitor&&c.monitor.model,c.monitor&&c.monitor.noSiri,c.keyboard&&c.keyboard.noSiri,c.mouse&&c.mouse.noSiri,c.laptop&&c.laptop.model,c.laptop&&c.laptop.noSiri,c.laptop&&c.laptop.pembekal,c.cpu&&c.cpu.pembekal].join(" ").toLowerCase().indexOf(needle)>-1;
   })}
   function actions(i){return '<div class="rental-v47-actions rental-v49-actions"><button class="rental-v47-edit" type="button" onclick="editRentalSetV56('+i+')"><i class="fa-solid fa-pen"></i> Edit</button><button class="rental-v47-delete" type="button" onclick="deleteRentalSetV56('+i+')"><i class="fa-solid fa-trash"></i> Delete</button></div>'}
+  function info72(x){
+    const main=x.type==="pc"?x.comp.cpu:x.comp.laptop;
+    if(!main)return '<span class="v72-missing">Tiada '+(x.type==="pc"?"CPU":"laptop")+'</span>';
+    const vendor=providerLabel(main.pembekal);
+    return x.type==="pc"&&vendor!=="Belum Ditetapkan"?'<span class="v72-provider">'+esc(vendor)+'</span>':"";
+  }
   function renderRental(){
     if(currentMode()!=="sewaan")return;
     if(window.decorateRentalV70)queueMicrotask(window.decorateRentalV70);
     ensureTabs();var content=q("computerContentV38");if(!content)return;var sets=filtered();displayedV56=sets;var c=counts(),ch=activeChoice();
     var summary=q("computerSummaryV38");if(summary)summary.innerHTML='<span class="computer-v38-chip">PC Sewaan: <strong>'+c.pc+'</strong></span><span class="computer-v38-chip">Laptop Hynik: <strong>'+c.hynik+'</strong></span><span class="computer-v38-chip">Laptop Starza: <strong>'+c.starza+'</strong></span>'+(c.unset?'<span class="computer-v38-chip">Belum Ditetapkan: <strong>'+c.unset+'</strong></span>':'')+'<span class="computer-v38-chip">Dipaparkan: <strong>'+sets.length+'</strong></span>';
     if(!sets.length){var label=ch.tab==="pc"?"PC Sewaan":("Laptop Sewaan "+(ch.provider==="unset"?"Belum Ditetapkan":ch.provider));content.innerHTML='<div class="computer-v38-empty" data-v56-empty="1">Tiada rekod '+esc(label)+'.</div>';return}
-    if(ch.tab==="pc")content.innerHTML='<table class="computer-v38-table rental-exact-v40 rental-v47-table" data-v47="1" data-v56="1"><thead><tr><th>BIL</th><th>NAMA</th><th>EMEL</th><th>MODEL PC</th><th>SERIAL NO PC</th><th>MODEL MONITOR</th><th>SERIAL NO MONITOR</th><th>SERIAL NO KEYBOARD</th><th>SERIAL NO MOUSE</th><th>TINDAKAN</th></tr></thead><tbody>'+sets.map(function(x,i){var d=x.comp||{};return '<tr><td class="c">'+(i+1)+'</td><td><b>'+esc(x.name||"-")+'</b></td><td>'+esc(x.email||"-")+'</td><td>'+esc(modelOf(d.cpu))+'</td><td>'+esc(serialOf(d.cpu))+'</td><td>'+esc(modelOf(d.monitor))+'</td><td>'+esc(serialOf(d.monitor))+'</td><td>'+esc(serialOf(d.keyboard))+'</td><td>'+esc(serialOf(d.mouse))+'</td><td>'+actions(i)+'</td></tr>'}).join("")+'</tbody></table>';
-    else content.innerHTML='<table class="computer-v38-table rental-exact-v40 rental-v47-table" data-v47="1" data-v56="1"><thead><tr><th>BIL</th><th>NAMA</th><th>EMEL</th><th>PENYEDIA SEWAAN</th><th>MODEL LAPTOP</th><th>SERIAL NO LAPTOP</th><th>SERIAL NO MOUSE</th><th>TINDAKAN</th></tr></thead><tbody>'+sets.map(function(x,i){var d=x.comp||{};return '<tr><td class="c">'+(i+1)+'</td><td data-label="NAMA"><b>'+esc(x.name||"-")+'</b></td><td data-label="EMEL">'+esc(x.email||"-")+'</td><td data-label="PENYEDIA SEWAAN"><span class="rental-provider-v55">'+esc(providerLabel(mainProvider(x)))+'</span></td><td data-label="MODEL LAPTOP">'+esc(modelOf(d.laptop))+'</td><td data-label="SERIAL NO LAPTOP">'+esc(serialOf(d.laptop))+'</td><td data-label="SERIAL NO MOUSE">'+esc(serialOf(d.mouse))+'</td><td data-label="TINDAKAN">'+actions(i)+'</td></tr>'}).join("")+'</tbody></table>';
+    if(ch.tab==="pc")content.innerHTML='<table class="computer-v38-table rental-exact-v40 rental-v47-table" data-v47="1" data-v56="1"><thead><tr><th>BIL</th><th>NAMA</th><th>EMEL</th><th>MODEL PC</th><th>SERIAL NO PC</th><th>MODEL MONITOR</th><th>SERIAL NO MONITOR</th><th>SERIAL NO KEYBOARD</th><th>SERIAL NO MOUSE</th><th>TINDAKAN</th></tr></thead><tbody>'+sets.map(function(x,i){var d=x.comp||{};return '<tr><td class="c">'+(i+1)+'</td><td><b>'+esc(x.name||"-")+'</b>'+info72(x)+'</td><td>'+esc(x.email||"-")+'</td><td>'+esc(modelOf(d.cpu))+'</td><td>'+esc(serialOf(d.cpu))+'</td><td>'+esc(modelOf(d.monitor))+'</td><td>'+esc(serialOf(d.monitor))+'</td><td>'+esc(serialOf(d.keyboard))+'</td><td>'+esc(serialOf(d.mouse))+'</td><td>'+actions(i)+'</td></tr>'}).join("")+'</tbody></table>';
+    else content.innerHTML='<table class="computer-v38-table rental-exact-v40 rental-v47-table" data-v47="1" data-v56="1"><thead><tr><th>BIL</th><th>NAMA</th><th>EMEL</th><th>PENYEDIA SEWAAN</th><th>MODEL LAPTOP</th><th>SERIAL NO LAPTOP</th><th>SERIAL NO MOUSE</th><th>TINDAKAN</th></tr></thead><tbody>'+sets.map(function(x,i){var d=x.comp||{};return '<tr><td class="c">'+(i+1)+'</td><td data-label="NAMA"><b>'+esc(x.name||"-")+'</b>'+info72(x)+'</td><td data-label="EMEL">'+esc(x.email||"-")+'</td><td data-label="PENYEDIA SEWAAN"><span class="rental-provider-v55">'+esc(providerLabel(mainProvider(x)))+'</span></td><td data-label="MODEL LAPTOP">'+esc(modelOf(d.laptop))+'</td><td data-label="SERIAL NO LAPTOP">'+esc(serialOf(d.laptop))+'</td><td data-label="SERIAL NO MOUSE">'+esc(serialOf(d.mouse))+'</td><td data-label="TINDAKAN">'+actions(i)+'</td></tr>'}).join("")+'</tbody></table>';
   }
   window.renderRentalV56=renderRental;
   window.pkpjGetRentalSetsV62=rentalSets;
@@ -14228,8 +14327,9 @@ body{color:var(--v51-text)!important;}
   function wrapPasteOpen(){var base=window.openPasteExcelV46;if(typeof base!=="function"||base.__v56)return;var w=function(mode){var out=base.apply(this,arguments);setTimeout(function(){installPasteProviderTabs();var p=(mode==="laptop")?(selectedProvider()||""):"";preparePaste(p)},10);return out};w.__v56=true;window.openPasteExcelV46=w}
 
   /* Manual tambah Laptop Sewaan: Pembekal menjadi pilihan Hynik / Starza. */
-  function syncManualProvider(){document.querySelectorAll('.device-card[data-jenis="Laptop"]').forEach(function(card){var id=s(card.dataset.id),cat=q("kategori_"+id),el=q("pembekal_"+id);if(!cat||!el)return;var field=el.closest(".field"),label=field&&field.querySelector("label");if(cat.value==="Sewaan"){
-      if(el.tagName!=="SELECT"||!el.classList.contains("v56-provider-select")){var sel=document.createElement("select");sel.id=el.id;sel.className="v56-provider-select";sel.innerHTML='<option value="">Pilih penyedia sewaan</option><option value="Hynik">Hynik</option><option value="Starza">Starza</option>';var old=meaningful(el.value),preset=selectedProvider()||window.__v56RentalProviderPreset||"";sel.value=/hynik/i.test(old)?"Hynik":/starza/i.test(old)?"Starza":preset;el.replaceWith(sel);el=sel}if(label)label.textContent="Penyedia Sewaan";
+  window.syncProviders72=syncManualProvider;
+  function syncManualProvider(){document.querySelectorAll('.device-card[data-jenis="Laptop"],.device-card[data-jenis="CPU"]').forEach(function(card){var id=s(card.dataset.id),cat=q("kategori_"+id),el=q("pembekal_"+id);if(!cat||!el)return;if(card.dataset.jenis==="CPU"&&!cat.dataset.route72)return;var field=el.closest(".field"),label=field&&field.querySelector("label");if(cat.value==="Sewaan"){
+      if(el.tagName!=="SELECT"||!el.classList.contains("v56-provider-select")){var sel=document.createElement("select");sel.id=el.id;sel.className="v56-provider-select";sel.innerHTML='<option value="">Pilih penyedia sewaan</option><option value="Hynik">Hynik</option><option value="Starza">Starza</option>';var old=meaningful(el.value),preset=card.dataset.jenis==="Laptop"?(selectedProvider()||window.__v56RentalProviderPreset||""):"";sel.value=/hynik/i.test(old)?"Hynik":/starza/i.test(old)?"Starza":preset;el.replaceWith(sel);el=sel}if(label)label.textContent="Penyedia Sewaan";
     }else if(el.tagName==="SELECT"&&el.classList.contains("v56-provider-select")){var inp=document.createElement("input");inp.id=el.id;inp.setAttribute("list","pilihanTidakBerkaitan");inp.placeholder="Contoh: HP Malaysia / Syarikat ABC atau Tidak Berkaitan";inp.value=el.value;el.replaceWith(inp);if(label)label.textContent="Pembekal";}
     })}
 
@@ -14300,7 +14400,7 @@ body{color:var(--v51-text)!important;}
       if(!map[key])map[key]={key:key,type:type||"pc",name:holder,email:s(item.emailStaff),items:[]};
       map[key].items.push(item);if(!map[key].email&&item.emailStaff)map[key].email=s(item.emailStaff);
     });
-    var sets=Object.keys(map).map(function(k){var z=map[k],c={};z.items.forEach(function(i){c[low(i.jenisPerkakasan)]=i});z.comp=c;return z});
+    var sets=Object.keys(map).map(function(k){var z=map[k],c={};z.items.forEach(function(i){c[low(i.jenisPerkakasan)]=i});z.comp=c;if(c.laptop&&!c.cpu)z.type="laptop";else if(c.cpu)z.type="pc";return z});
     var unique={};
     sets.forEach(function(set){
       var c=set.comp||{},main=set.type==="laptop"?c.laptop:c.cpu;
@@ -14316,7 +14416,7 @@ body{color:var(--v51-text)!important;}
   function filtered(){var ch=activeChoice(),needle=searchText();return rentalSets().filter(function(set){
     if(ch.tab==="pc"&&set.type!=="pc")return false;
     if(ch.tab==="laptop"){if(set.type!=="laptop")return false;var p=mainProvider(set);if(ch.provider==="Hynik"&&p!=="hynik")return false;if(ch.provider==="Starza"&&p!=="starza")return false;if(ch.provider==="unset"&&p!=="unset")return false;}
-    if(!needle)return true;var c=set.comp||{};return [set.name,set.email,c.cpu&&c.cpu.model,c.cpu&&c.cpu.noSiri,c.monitor&&c.monitor.model,c.monitor&&c.monitor.noSiri,c.keyboard&&c.keyboard.noSiri,c.mouse&&c.mouse.noSiri,c.laptop&&c.laptop.model,c.laptop&&c.laptop.noSiri,c.laptop&&c.laptop.pembekal].join(" ").toLowerCase().indexOf(needle)>-1;
+    if(!needle)return true;var c=set.comp||{};return [set.name,set.email,c.cpu&&c.cpu.model,c.cpu&&c.cpu.noSiri,c.monitor&&c.monitor.model,c.monitor&&c.monitor.noSiri,c.keyboard&&c.keyboard.noSiri,c.mouse&&c.mouse.noSiri,c.laptop&&c.laptop.model,c.laptop&&c.laptop.noSiri,c.laptop&&c.laptop.pembekal,c.cpu&&c.cpu.pembekal].join(" ").toLowerCase().indexOf(needle)>-1;
   })}
 
   let deleting=false;
@@ -14347,6 +14447,13 @@ body{color:var(--v51-text)!important;}
       selected.clear();decorateTable();return alert("Senarai berubah. Sila pilih semula.");
     }
     const groups=picks.map(snapshotV70),total=groups.reduce((n,g)=>n+g.data.length,0);
+    const incomplete=picks.filter(x=>!(box==="pc"?x.comp.cpu:x.comp.laptop));
+    if(incomplete.length){
+      const details=incomplete.map(x=>x.name+" — "+x.items.map(y=>y.jenisPerkakasan+" ("+(s(y.noSiri)||"tiada siri")+")").join(", "));
+      for(let i=0;i<details.length;i+=6){
+        if(!confirm("Komponen tanpa "+(box==="pc"?"CPU":"laptop")+" ("+(i+1)+"–"+Math.min(i+6,details.length)+" daripada "+details.length+").\n\n"+details.slice(i,i+6).join("\n")+"\n\nSertakan komponen ini dalam pemadaman? Batal untuk hentikan semua."))return;
+      }
+    }
     const names=picks.slice(0,5).map(x=>x.name+" · "+serialOfV70(x)).join("\n");
     if(!confirm("Padam "+picks.length+" set "+label+" termasuk semua komponennya ("+total+" rekod)?\n\n"+names+(picks.length>5?"\n… dan "+(picks.length-5)+" set lagi":"")+"\n\nTindakan ini tidak boleh dibatalkan."))return;
     deleting=true;updateToolbar();
@@ -14354,7 +14461,7 @@ body{color:var(--v51-text)!important;}
     try{
       const id="del70_"+Date.now()+"_"+Math.floor(Math.random()*1e6);
       showSaveMotionV29("Padam Pukal",label+" · "+picks.length+" set");
-      submitHiddenForm({action:"bulkDeleteRentalV70",requestId:id,box:box,groupsJson:JSON.stringify(groups)});
+      submitHiddenForm({action:"bulkDeleteRentalV70",requestId:id,box:box,confirmedIncomplete:incomplete.length?"1":"0",groupsJson:JSON.stringify(groups)});
       const r=await waitSaveResultFast(id);
       if(!r||r.status!=="OK"||r.deleted!==total||r.sets!==picks.length)throw Error((r&&r.message)||"Pemadaman belum dapat disahkan.");
       ok=true;
