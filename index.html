@@ -9,7 +9,7 @@
 <!-- UI Master-Detail 2026: fungsi asal dikekalkan -->
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 /* ===== FIX7 EARLY GLOBAL HELPERS ===== */
 window.shortTableText = function(value, maxLen){
@@ -7785,7 +7785,7 @@ if(oldRefreshAllSelesai){
     masterPopulateLocationFilter();
     const data = masterUniqueRowsV44(masterFilteredData());
     const count = document.getElementById("masterInventoryCount");
-    if(count) count.textContent = String(data.length);
+    if(count) count.textContent = String(window.inventory74?inventory74().total:data.length);
     if(masterSelectedRow !== null && !data.some(item => String(item.row) === String(masterSelectedRow))){
       masterSelectedRow = null;
     }
@@ -10729,11 +10729,14 @@ body.voip-only-mode #formPage .voip-display-dropdown-panel.v24-open{display:bloc
   };
   window.mergeStaffRecordsFix2=mergeStaffRecordsFix2;
 
-  /* Setiap bootstrap berjaya diikuti sync staff live. */
+  /* V74: guna senarai staf terkini dalam respons yang sama. */
   if(typeof fastBootstrapLoad==="function"){
     var baseFastBootstrapV25=fastBootstrapLoad;
     fastBootstrapLoad=async function(options){
       var result=await baseFastBootstrapV25.apply(this,arguments);
+      if(result?.staff?.status==="OK"&&Array.isArray(result.staff.records)){
+        lastLiveStaffSyncAt=Date.now();return result;
+      }
       try{await loadStaffListLiveV25(true);}catch(err){console.warn("Staff live sync selepas bootstrap gagal:",err);}
       return result;
     };
@@ -10741,8 +10744,8 @@ body.voip-only-mode #formPage .voip-display-dropdown-panel.v24-open{display:bloc
   }
 
   /* Browser restore/back-forward juga semak server sekali. */
-  window.addEventListener("pageshow",function(){
-    if(navigator.onLine===false) return;
+  window.addEventListener("pageshow",function(ev){
+    if(!ev.persisted||navigator.onLine===false) return;
     window.setTimeout(function(){loadStaffListLiveV25(false).catch(function(){});},450);
   });
   window.addEventListener("online",function(){
@@ -10847,7 +10850,7 @@ body.voip-overview-open-v26{overflow:hidden!important}
     return n(item.status).toLowerCase()!=="selesai";
   }
   function allVoip(){
-    var data=Array.isArray(allData)?allData.filter(isVoipActive):[];
+    var data=window.inventory74?window.inventory74().groups["Telefon VOIP"]:allData.filter(isVoipActive);
     return data.slice().sort(function(a,b){
       var an=n(a.namaStaff||a.namaPemegang||a.nama),bn=n(b.namaStaff||b.namaPemegang||b.nama);
       var c=an.localeCompare(bn,"ms",{sensitivity:"base"});
@@ -11242,20 +11245,7 @@ body.asset-group-overview-open-v31{overflow:hidden!important}
   function isActive(item){try{if(typeof isCompletedAsset==="function"&&isCompletedAsset(item))return false;}catch(err){}return n(item&&item.status).toLowerCase()!=="selesai";}
   function iconOf(group){if(group==="Laptop")return "fa-laptop";if(group==="Monitor")return "fa-desktop";if(group==="Printer")return "fa-print";if(group==="WiFi Pole")return "fa-tower-broadcast";if(group==="Aksesori WiFi")return "fa-screwdriver-wrench";if(group==="Rangkaian / WiFi")return "fa-wifi";if(group==="CPU / Desktop")return "fa-computer";if(group==="Aksesori")return "fa-keyboard";if(group==="Belum Dikelaskan")return "fa-circle-question";return "fa-box";}
   function statusClass(v){var s=n(v).toLowerCase();if(s==="baik")return "baik";if(s==="rosak")return "rosak";if(s==="dalam baik pulih")return "baikpulih";if(s==="dipinjam")return "dipinjam";if(s==="dipulangkan")return "dipulangkan";if(s==="pelupusan")return "pelupusan";if(s==="hilang")return "hilang";return "";}
-  function allGroupRows(){
-    var rows=(Array.isArray(allData)?allData:[]).filter(function(item){return isActive(item)&&groupOf(item)===currentGroupV31;});
-    var map={};
-    rows.forEach(function(item){
-      var serial=meaningful(item&&item.noSiri),tag=meaningful(item&&(item.tagAset||item.noInventori));
-      var identity=(serial||tag);
-      var key=identity?(groupOf(item)+"|"+identity.toUpperCase().replace(/[^A-Z0-9]/g,"")):("ROW|"+Number(item.row||0));
-      var old=map[key];
-      var rank=(Number(String(item.tahun||"").replace(/[^0-9]/g,""))||0)*100000000+Number(item.row||0);
-      var oldRank=old?((Number(String(old.tahun||"").replace(/[^0-9]/g,""))||0)*100000000+Number(old.row||0)):-1;
-      if(!old||rank>=oldRank)map[key]=item;
-    });
-    return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){var an=n(a.namaStaff||a.namaPemegang||a.nama),bn=n(b.namaStaff||b.namaPemegang||b.nama);var c=an.localeCompare(bn,"ms",{sensitivity:"base"});if(c)return c;return Number(a.row||0)-Number(b.row||0);});
-  }
+  function allGroupRows(){return window.inventory74().groups[currentGroupV31]||[]}
   function filteredRows(){
     var q=n(document.getElementById("assetGroupSearchV31")&&document.getElementById("assetGroupSearchV31").value).toLowerCase();
     var st=n(document.getElementById("assetGroupStatusV31")&&document.getElementById("assetGroupStatusV31").value).toLowerCase();
@@ -11414,19 +11404,16 @@ body.asset-detail-popup-open-v32 .image-overlay{z-index:290010!important}body.as
     var page=document.getElementById("tablePage"),workspace=document.getElementById("masterInventoryWorkspace");if(!page||!workspace)return;
     if(page.classList.contains("table-mode")){workspace.classList.remove("asset-hub-mode-v32");var old=document.getElementById("assetCategoryHubV32");if(old)old.style.display="none";return;}
     workspace.classList.add("asset-hub-mode-v32");var hub=ensureHub();if(!hub)return;hub.style.display="grid";
-    var counts={},seen={};(Array.isArray(allData)?allData:[]).filter(isActive).forEach(function(item){var g=groupOf(item),serial=n(item&&item.noSiri),tag=n(item&&(item.tagAset||item.noInventori)),identity=(serial||tag);var key=identity?(g+"|"+identity.toUpperCase().replace(/[^A-Z0-9]/g,"")):(g+"|ROW|"+Number(item&&item.row||0));if(seen[key])return;seen[key]=1;counts[g]=(counts[g]||0)+1;});
-    var groups=groupOrder().filter(function(g){return (counts[g]||0)>0||g==="Lain-lain";});
-    hub.innerHTML=groups.map(function(g){return '<button type="button" class="asset-category-card-v32" data-group="'+esc(g)+'" onclick="openInventoryGroupFromHubV32(\''+String(g).replace(/'/g,"\\'")+'\')"><span class="asset-category-icon-v32"><i class="fa-solid '+iconOf(g)+'"></i></span><span class="asset-category-name-v32">'+esc(g)+'</span><span class="asset-category-count-v32">'+(counts[g]||0)+' aset</span></button>';}).join("");
-    var subtitle=document.getElementById("masterInventoryPageSubtitle");if(subtitle)subtitle.textContent="Pilih jenis perkakasan. Kiraan menggunakan No. Siri / No. Daftar Aset unik supaya rekod duplicate tidak dikira dua kali.";
+    window.syncHub74?.();
   }
 
   window.openInventoryGroupFromHubV32=function(group){if(n(group).toLowerCase()==="telefon voip"){if(typeof openVoipOverviewModal==="function")openVoipOverviewModal();return;}if(typeof openAssetGroupOverviewV31==="function")openAssetGroupOverviewV31(group);};
 
   if(oldRenderMasterInventoryV32){
-    window.renderMasterInventory=function(){var result=oldRenderMasterInventoryV32.apply(this,arguments);window.setTimeout(renderHub,0);return result;};
+    window.renderMasterInventory=function(){var result=oldRenderMasterInventoryV32.apply(this,arguments);renderHub();return result;};
   }
   if(oldSetMasterInventoryModeV32){
-    window.setMasterInventoryMode=function(mode){var result=oldSetMasterInventoryModeV32.apply(this,arguments);window.setTimeout(renderHub,0);return result;};
+    window.setMasterInventoryMode=function(mode){var result=oldSetMasterInventoryModeV32.apply(this,arguments);renderHub();return result;};
   }
 
   function patchClonedActions(body,row){
@@ -11457,8 +11444,8 @@ body.asset-detail-popup-open-v32 .image-overlay{z-index:290010!important}body.as
 
   document.addEventListener("click",function(ev){var o=document.getElementById("assetDetailOverlayV32");if(o&&ev.target===o)closeAssetDetailPopupV32();});
   document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){var o=document.getElementById("assetDetailOverlayV32");if(o&&o.classList.contains("show")){ev.stopPropagation();closeAssetDetailPopupV32();}}});
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){window.setTimeout(renderHub,80);});else window.setTimeout(renderHub,80);
-  window.setTimeout(renderHub,700);
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",renderHub);else window.setTimeout(renderHub,0);
+
 })();
 </script>
 
@@ -12023,7 +12010,8 @@ body.computer-v38-open{overflow:hidden!important}
 
     overlay.querySelectorAll("[data-mode]").forEach(function(btn){btn.addEventListener("click",function(){computerModeV38=btn.dataset.mode;overlay.querySelectorAll("[data-mode]").forEach(function(x){x.classList.toggle("active",x===btn);});renderComputerV38();});});
     overlay.querySelectorAll("[data-tab]").forEach(function(btn){btn.addEventListener("click",function(){rentalTabV38=btn.dataset.tab;overlay.querySelectorAll("[data-tab]").forEach(function(x){x.classList.toggle("active",x===btn);});renderComputerV38();});});
-    document.getElementById("computerSearchV38").addEventListener("input",function(){computerSearchV38=this.value||"";renderComputerV38();});
+    let inputFrame74;
+    document.getElementById("computerSearchV38").addEventListener("input",function(){computerSearchV38=this.value||"";cancelAnimationFrame(inputFrame74);inputFrame74=requestAnimationFrame(()=>{renderComputerV38();window.labels74?.()});});
     document.getElementById("computerCloseBtnV38").addEventListener("click",closeComputerInventoryV38);
     document.getElementById("computerImportBtnV38").addEventListener("click",function(){document.getElementById("rentalComputerExcelInputV38").click();});
     document.getElementById("rentalComputerExcelInputV38").addEventListener("change",importRentalExcelV38);
@@ -12037,37 +12025,7 @@ body.computer-v38-open{overflow:hidden!important}
   window.closeComputerInventoryV38=closeComputerInventoryV38;
   window.openComputerInventoryV38=function(mode){ensureUi();computerModeV38=mode||"sewaan";var o=document.getElementById("computerInventoryOverlayV38");o.classList.add("show");document.body.classList.add("computer-v38-open");o.querySelectorAll("[data-mode]").forEach(function(x){x.classList.toggle("active",x.dataset.mode===computerModeV38);});renderComputerV38();};
 
-  function decorateHub(){
-    var cpu=document.querySelector('#assetCategoryHubV32 .asset-category-card-v32[data-group="CPU / Desktop"]');
-    var laptop=document.querySelector('#assetCategoryHubV32 .asset-category-card-v32[data-group="Laptop"]');
-    if(!cpu&&!laptop)return;
-    if(!cpu&&laptop){cpu=laptop;cpu.dataset.group="CPU / Desktop";}
-    if(laptop&&laptop!==cpu)laptop.style.setProperty("display","none","important");
-    if(cpu){
-      cpu.style.setProperty("display","flex","important");cpu.setAttribute("onclick","openComputerInventoryV38('sewaan')");
-      var name=cpu.querySelector(".asset-category-name-v32"),count=cpu.querySelector(".asset-category-count-v32"),icon=cpu.querySelector("i");
-      if(name)name.textContent="PC / Laptop";if(icon)icon.className="fa-solid fa-computer";
-      var seen={},total=0;(Array.isArray(allData)?allData:[]).filter(function(x){return isActive(x)&&isComputer(x);}).forEach(function(x){
-        var jenis=low(x.jenisPerkakasan),cat=category(x),key="";
-        if(cat==="sewaan"){
-          var gid=n(x.kumpulanSewaan);
-          if(gid){key="SEWAAN|"+gid.toUpperCase();}
-          else{
-            if(jenis!=="cpu"&&jenis!=="laptop")return;
-            var holder=n(x.namaStaff||x.namaPemegang||x.nama).toUpperCase();
-            var ident=n(x.noSiri||x.tagAset||x.noInventori).toUpperCase().replace(/[^A-Z0-9]/g,"");
-            key="SEWAAN|"+jenis+"|"+(ident||holder||("ROW"+Number(x.row||0)));
-          }
-        }else{
-          if(jenis!=="cpu"&&jenis!=="laptop")return;
-          var identity=n(x.noSiri||x.tagAset||x.noInventori).toUpperCase().replace(/[^A-Z0-9]/g,"");
-          key=cat+"|"+jenis+"|"+(identity||("ROW"+Number(x.row||0)));
-        }
-        if(seen[key])return;seen[key]=1;total++;
-      });if(count)count.textContent=total+" set / aset";
-      cpu.title="Kiraan berdasarkan No. Siri / No. Daftar Aset unik. Rekod duplicate tidak dikira dua kali.";
-    }
-  }
+  function decorateHub(){window.syncHub74?.()}
   var oldOpenHub=window.openInventoryGroupFromHubV32;
   window.openInventoryGroupFromHubV32=function(group){if(["cpu / desktop","laptop","pc / laptop"].indexOf(low(group))>-1){openComputerInventoryV38("sewaan");return;}if(typeof oldOpenHub==="function")return oldOpenHub.apply(this,arguments);};
 
@@ -12106,6 +12064,7 @@ body.computer-v38-open{overflow:hidden!important}
   function staffCell(s){var bad=/berhenti|bersara|tidak aktif/i.test(s.staffStatus||"");return '<span class="computer-v38-staff">'+esc(s.name)+'</span><span class="computer-v38-staff-sub">'+esc(s.unit||"Unit belum direkod")+' · '+esc(s.staffStatus||"Aktif")+'</span>'+(bad?'<span class="computer-v38-status-bad">PERLU TINDAKAN ASET</span>':'');}
 
   function renderRental(){
+    if(window.renderRentalV56)return window.renderRentalV56();
     var sets=rentalSets().filter(function(s){return s.type===rentalTabV38&&rentalMatches(s);});
     var all=rentalSets(),pc=all.filter(function(s){return s.type==="pc";}).length,lap=all.filter(function(s){return s.type==="laptop";}).length;
     document.getElementById("computerSummaryV38").innerHTML='<span class="computer-v38-chip">PC Sewaan: <strong>'+pc+'</strong></span><span class="computer-v38-chip">Laptop Sewaan: <strong>'+lap+'</strong></span><span class="computer-v38-chip">Dipaparkan: <strong>'+sets.length+'</strong></span>';
@@ -12118,9 +12077,9 @@ body.computer-v38-open{overflow:hidden!important}
     }
   }
 
-  function imageHtml(item){var urls=[];try{urls=typeof parseGambarUrls==="function"?parseGambarUrls(item.gambar||""):[];}catch(e){}if(!urls.length)return '-';var u=urls[0];try{if(typeof getImagePreviewUrl==="function")u=getImagePreviewUrl(u);}catch(e){}return '<img class="computer-v38-img" src="'+esc(u)+'" alt="Aset">';}
+  function imageHtml(item){var urls=[];try{urls=typeof parseGambarUrls==="function"?parseGambarUrls(item.gambar||""):[];}catch(e){}if(!urls.length)return '-';var u=urls[0];try{if(typeof getImagePreviewUrl==="function")u=getImagePreviewUrl(u);}catch(e){}return '<img class="computer-v38-img" loading="lazy" decoding="async" src="'+esc(u)+'" alt="Aset">';}
   function renderOwned(mode){
-    var target=mode==="ict"?"ict":"pkpj";var source=(Array.isArray(allData)?allData:[]).filter(function(x){return isActive(x)&&category(x)===target&&isComputer(x);});var map={},noSerial=[];source.forEach(function(x){var serial=meaningful(x.noSiri),tag=meaningful(x.tagAset||x.noInventori),identity=serial||tag;if(!identity){noSerial.push(x);return;}var key=identity.toUpperCase().replace(/[^A-Z0-9]/g,"");var old=map[key],rank=(Number(String(x.tahun||"").replace(/[^0-9]/g,""))||0)*100000000+Number(x.row||0),oldRank=old?((Number(String(old.tahun||"").replace(/[^0-9]/g,""))||0)*100000000+Number(old.row||0)):-1;if(!old||rank>=oldRank)map[key]=x;});var rows=Object.keys(map).map(function(k){return map[k];}).concat(noSerial);var q=low(computerSearchV38);if(q)rows=rows.filter(function(x){return [x.namaStaff,x.jenisPerkakasan,x.jenama,x.model,x.noSiri,x.tagAset,x.lokasi,x.status].join(" ").toLowerCase().indexOf(q)>-1;});
+    var target=mode==="ict"?"ict":"pkpj";var rows=window.inventory74().owned[target].slice();var q=low(computerSearchV38);if(q)rows=rows.filter(function(x){return [x.namaStaff,x.jenisPerkakasan,x.jenama,x.model,x.noSiri,x.tagAset,x.lokasi,x.status].join(" ").toLowerCase().indexOf(q)>-1;});
     rows.sort(function(a,b){return n(a.namaStaff).localeCompare(n(b.namaStaff),"ms",{sensitivity:"base"});});
     document.getElementById("computerSummaryV38").innerHTML='<span class="computer-v38-chip">Kategori: <strong>'+target.toUpperCase()+'</strong></span><span class="computer-v38-chip">Jumlah PC/Laptop: <strong>'+rows.length+'</strong></span>';
     var c=document.getElementById("computerContentV38");if(!rows.length){c.innerHTML='<div class="computer-v38-empty">Tiada rekod PC / Laptop '+target.toUpperCase()+'.</div>';return;}
@@ -12258,7 +12217,7 @@ body.computer-v38-open{overflow:hidden!important}
   var baseUpdatePayloadV38=typeof makeUpdatePayloadFromAsset==="function"?makeUpdatePayloadFromAsset:null;
   if(baseUpdatePayloadV38){makeUpdatePayloadFromAsset=function(v,updates){var p=baseUpdatePayloadV38(v,updates);p.emailStaff=(updates&&updates.emailStaff!=null)?updates.emailStaff:(v.emailStaff||"");p.kumpulanSewaan=(updates&&updates.kumpulanSewaan!=null)?updates.kumpulanSewaan:(v.kumpulanSewaan||"");p.sumberImport=(updates&&updates.sumberImport!=null)?updates.sumberImport:(v.sumberImport||"");return p;};}
 
-  function boot(){ensureUi();decorateHub();window.setTimeout(function(){loadStaffExtendedV38().catch(function(){});},900);}
+  function boot(){ensureUi();decorateHub();}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script>
@@ -12563,11 +12522,7 @@ body.inventory-entry-v39-open,body.inventory-import-v39-open{overflow:hidden!imp
   window.openPkpjPurchaseManualV41=openManualV41;
 
   function purchaseRows(){
-    var rows=(Array.isArray(window.allData)?window.allData:(typeof allData!=="undefined"?allData:[]))||[];
-    rows=rows.filter(function(x){return low(x.kategori)==="pkpj"&&["cpu","laptop"].indexOf(low(x.jenisPerkakasan))>-1;});
-    var dedupe={},noSerial=[];
-    rows.forEach(function(x){var sk=low(meaningful(x.noSiri)).replace(/[^a-z0-9]/g,"");if(!sk){noSerial.push(x);return;}var old=dedupe[sk],rank=(Number(String(x.tahun||"").replace(/[^0-9]/g,""))||0)*100000000+Number(x.row||0),oldRank=old?((Number(String(old.tahun||"").replace(/[^0-9]/g,""))||0)*100000000+Number(old.row||0)):-1;if(!old||rank>=oldRank)dedupe[sk]=x;});
-    rows=Object.keys(dedupe).map(function(k){return dedupe[k];}).concat(noSerial);
+    var rows=window.inventory74().owned.pkpj.slice();
     var q=low(searchV41);if(q)rows=rows.filter(function(x){return [x.namaStaff,x.noKpBaru,x.gred,x.jawatan,x.model,x.noSiri,x.windows,x.tahun,x.processor,x.ram,x.systemType,x.productId,x.monitorJenama,x.monitorNoSiri,x.peripheralJenama,x.peripheralNoSiri].join(" ").toLowerCase().indexOf(q)>-1;});
     return rows.sort(function(a,b){return s(a.namaStaff).localeCompare(s(b.namaStaff),"ms",{sensitivity:"base"});});
   }
@@ -12783,18 +12738,7 @@ body.inventory-entry-v39-open,body.inventory-import-v39-open{overflow:hidden!imp
 #assetCategoryHubV32 .asset-category-card-v32[data-group="Laptop"][data-v44-hidden="1"]{display:none!important}
 .asset-category-card-v32[data-group="CPU / Desktop"] .asset-category-count-v32{white-space:nowrap}
 </style>
-<script id="pkpjDedupeCardFixV44Logic">
-(function(){
-  function enforce(){
-    var hub=document.getElementById("assetCategoryHubV32");if(!hub)return;
-    var cpu=hub.querySelector('.asset-category-card-v32[data-group="CPU / Desktop"]');
-    var lap=hub.querySelector('.asset-category-card-v32[data-group="Laptop"]');
-    if(cpu&&lap&&lap!==cpu){lap.dataset.v44Hidden="1";lap.style.setProperty("display","none","important");}
-  }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enforce);else enforce();
-  document.addEventListener("click",function(){setTimeout(enforce,0);},true);
-})();
-</script>
+<script></script>
 
 
 <style id="pkpjResetExcelOnlyV45Style">
@@ -13099,7 +13043,7 @@ body.inventory-entry-v39-open,body.inventory-import-v39-open{overflow:hidden!imp
 
   function printRental(){if(currentMode()!=="sewaan")return false;var sets=rentalSets(),pcs=sets.filter(function(x){return x.type==="pc"}),laps=sets.filter(function(x){return x.type==="laptop"}),w=window.open("","_blank","width=1500,height=900");if(!w){alert("Popup print disekat browser.");return true}var dt=new Date().toLocaleString("ms-MY");var pcRows=pcs.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(x.name||"-")+'</td><td>'+esc(x.email||"-")+'</td><td>'+esc(modelOf(x.comp.cpu))+'</td><td>'+esc(serialOf(x.comp.cpu))+'</td><td>'+esc(modelOf(x.comp.monitor))+'</td><td>'+esc(serialOf(x.comp.monitor))+'</td><td>'+esc(serialOf(x.comp.keyboard))+'</td><td>'+esc(serialOf(x.comp.mouse))+'</td></tr>'}).join("")||'<tr><td colspan="9">Tiada rekod</td></tr>';var lapRows=laps.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(x.name||"-")+'</td><td>'+esc(x.email||"-")+'</td><td>'+esc(providerOf(x.comp.laptop))+'</td><td>'+esc(modelOf(x.comp.laptop))+'</td><td>'+esc(serialOf(x.comp.laptop))+'</td><td>'+esc(serialOf(x.comp.mouse))+'</td></tr>'}).join("")||'<tr><td colspan="7">Tiada rekod</td></tr>';w.document.open();w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Laporan PC Laptop Sewaan PKPJ</title><style>@page{size:A4 landscape;margin:8mm}body{font-family:Arial;color:#111827}h1{font-size:18px;color:#143d78}.meta{font-size:9px;color:#64748b;margin-bottom:9px}h2{font-size:12px;margin-top:14px}table{width:100%;border-collapse:collapse;font-size:8px}th{background:#dbeafe;color:#173b70}th,td{border:1px solid #cbd5e1;padding:4px;text-align:left}</style></head><body><h1>Laporan PC / Laptop Sewaan PKPJ</h1><div class="meta">Dijana: '+esc(dt)+'</div><h2>PC Sewaan</h2><table><thead><tr><th>BIL</th><th>NAMA</th><th>EMEL</th><th>MODEL PC</th><th>SERIAL NO PC</th><th>MODEL MONITOR</th><th>SERIAL NO MONITOR</th><th>SERIAL NO KEYBOARD</th><th>SERIAL NO MOUSE</th></tr></thead><tbody>'+pcRows+'</tbody></table><h2>Laptop Sewaan</h2><table><thead><tr><th>BIL</th><th>NAMA</th><th>EMEL</th><th>PENYEDIA SEWAAN</th><th>MODEL LAPTOP</th><th>SERIAL NO PC</th><th>SERIAL NO MOUSE</th></tr></thead><tbody>'+lapRows+'</tbody></table><script>window.onload=function(){setTimeout(function(){window.print()},500)}<\/script></body></html>');w.document.close();return true}
 
-  function hook(){ensureEditUi();ensureButtons();patchPasteModeTracking();patchTabText();var o=ui("computerInventoryOverlayV38");if(o&&!o.dataset.v47hooks){o.dataset.v47hooks="1";o.addEventListener("click",function(ev){if(ev.target.closest("[data-tab], [data-mode]")){setTimeout(function(){ensureButtons();renderRental()},0)}});var q=ui("computerSearchV38");if(q)q.addEventListener("input",function(){setTimeout(renderRental,0)});var content=ui("computerContentV38");if(content){var mo=new MutationObserver(function(){if(renderLockV47||currentMode()!=="sewaan")return;var t=content.querySelector("table");if((t&&t.dataset.v47==="1")||content.querySelector('[data-v56-empty="1"]'))return;renderLockV47=true;setTimeout(function(){try{renderRental()}finally{renderLockV47=false}},0)});mo.observe(content,{childList:true,subtree:false})}var pb=ui("computerPrintBtnV38");if(pb)pb.addEventListener("click",function(ev){if(currentMode()==="sewaan"){ev.preventDefault();ev.stopImmediatePropagation();printRental()}},true)}var paste=ui("pasteExcelOverlayV46");if(paste&&!paste.dataset.v47hooks){paste.dataset.v47hooks="1";paste.addEventListener("click",function(ev){var tab=ev.target.closest("[data-mode]");if(tab)window.__activePasteModeV47=tab.dataset.mode});ensureButtons()}}
+  function hook(){ensureEditUi();ensureButtons();patchPasteModeTracking();patchTabText();var o=ui("computerInventoryOverlayV38");if(o&&!o.dataset.v47hooks){o.dataset.v47hooks="1";o.addEventListener("click",function(ev){if(ev.target.closest("[data-tab], [data-mode]")){setTimeout(function(){ensureButtons();renderRental()},0)}});var content=ui("computerContentV38");if(content){var mo=new MutationObserver(function(){if(renderLockV47||currentMode()!=="sewaan")return;var t=content.querySelector("table");if((t&&t.dataset.v47==="1")||content.querySelector('[data-v56-empty="1"]'))return;renderLockV47=true;setTimeout(function(){try{renderRental()}finally{renderLockV47=false}},0)});mo.observe(content,{childList:true,subtree:false})}var pb=ui("computerPrintBtnV38");if(pb)pb.addEventListener("click",function(ev){if(currentMode()==="sewaan"){ev.preventDefault();ev.stopImmediatePropagation();printRental()}},true)}var paste=ui("pasteExcelOverlayV46");if(paste&&!paste.dataset.v47hooks){paste.dataset.v47hooks="1";paste.addEventListener("click",function(ev){var tab=ev.target.closest("[data-mode]");if(tab)window.__activePasteModeV47=tab.dataset.mode});ensureButtons()}}
   var baseOpen=window.openComputerInventoryV38;if(typeof baseOpen==="function"&&!baseOpen.__v47){var wrap=function(){var out=baseOpen.apply(this,arguments);setTimeout(function(){hook();if(currentMode()==="sewaan")renderRental()},20);return out};wrap.__v47=true;window.openComputerInventoryV38=wrap}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(hook,80)});else setTimeout(hook,80);
 })();
@@ -13853,8 +13797,9 @@ body{color:var(--v51-text)!important;}
 
   /* Paparan: jangan biarkan aset jenis yang memang dikenali kekal terperangkap dalam manual group Lain-lain. */
   function normalizeKnownGroups(){var data=[];try{data=Array.isArray(window.allData)?window.allData:(Array.isArray(allData)?allData:[])}catch(e){};data.forEach(function(x){if(low(x.kumpulanPaparan)!=="lain-lain")return;var j=low(x.jenisPerkakasan),jl=low(x.jenisPerkakasanLain);if(["laptop","cpu","monitor","keyboard","mouse","printer","telefon voip","wifi pole","aksesori wifi"].indexOf(j)>-1||/set komputer|pc\s*\/?\s*cpu|desktop/.test(j+" "+jl))x.kumpulanPaparan=""})}
-  function serialKey(v){v=low(v).replace(/[^a-z0-9]/g,"");return (!v||v==="tiada"||v==="tidakberkaitan")?"":v}
-  function dedupeDisplay(){var data=[];try{data=Array.isArray(window.allData)?window.allData:(Array.isArray(allData)?allData:[])}catch(e){};if(!data.length)return;var seen={},out=[];data.slice().sort(function(a,b){var ya=Number(String(a.tahun||"").replace(/\D/g,""))||0,yb=Number(String(b.tahun||"").replace(/\D/g,""))||0;return (yb-ya)||(Number(b.row||0)-Number(a.row||0))}).forEach(function(x){var k=serialKey(x.noSiri);if(k){if(seen[k])return;seen[k]=1}out.push(x)});out.sort(function(a,b){return Number(a.row||0)-Number(b.row||0)});try{allData=out;tableBaseData=out.slice()}catch(e){}}
+  function serialKey(v){if(/^(n\/?a|unknown|none|null|0+)$/.test(low(v)))return "";v=low(v).replace(/[^a-z0-9]/g,"");return (!v||v==="tiada"||v==="tidakberkaitan")?"":v}
+  let deduped74;
+  function dedupeDisplay(){if(deduped74===allData)return;var data=[];try{data=Array.isArray(window.allData)?window.allData:(Array.isArray(allData)?allData:[])}catch(e){};if(!data.length)return;var seen={},out=[];data.slice().sort(function(a,b){var ya=Number(String(a.tahun||"").replace(/\D/g,""))||0,yb=Number(String(b.tahun||"").replace(/\D/g,""))||0;return (yb-ya)||(Number(b.row||0)-Number(a.row||0))}).forEach(function(x){var k=serialKey(x.noSiri);if(k){if(seen[k])return;seen[k]=1}out.push(x)});out.sort(function(a,b){return Number(a.row||0)-Number(b.row||0)});try{allData=out;deduped74=out;tableBaseData=out.slice()}catch(e){}}
   var baseFast=window.fastBootstrapLoad||((typeof fastBootstrapLoad==="function")?fastBootstrapLoad:null);if(typeof baseFast==="function"&&!baseFast.__v51){var fw=async function(){var r=await baseFast.apply(this,arguments);normalizeKnownGroups();dedupeDisplay();try{if(typeof window.renderMasterInventory==="function")window.renderMasterInventory()}catch(e){};return r};fw.__v51=true;window.fastBootstrapLoad=fw;try{fastBootstrapLoad=fw}catch(e){}}
   var baseRender=window.renderMasterInventory;if(typeof baseRender==="function"&&!baseRender.__v51){var rw=function(){normalizeKnownGroups();dedupeDisplay();var r=baseRender.apply(this,arguments);setTimeout(decorateBulkList,0);return r};rw.__v51=true;window.renderMasterInventory=rw}
 
@@ -14232,9 +14177,11 @@ body{color:var(--v51-text)!important;}
   function rowNums(set){return (set.items||[]).map(function(x){return Number(x.row||0)}).filter(Boolean)}
   function staffKey(v){return low(v).replace(/\s+/g," ")}
 
+  let rentalSource74,rentalLength74,rentalCache74;
   function rentalSets(){
-    var list=rows().filter(function(x){var j=low(x&&x.jenisPerkakasan);return active(x)&&low(x&&x.kategori)==="sewaan"&&["cpu","monitor","keyboard","mouse","laptop"].indexOf(j)>-1});
-    var map={};
+    const src=rows();if(rentalSource74===src&&rentalLength74===src.length)return rentalCache74;
+    var list=src.filter(function(x){var j=low(x&&x.jenisPerkakasan);return active(x)&&low(x&&x.kategori)==="sewaan"&&["cpu","monitor","keyboard","mouse","laptop"].indexOf(j)>-1});
+    var map=Object.create(null);
     list.forEach(function(item){
       var j=low(item.jenisPerkakasan),type=j==="laptop"?"laptop":((j==="cpu"||j==="monitor"||j==="keyboard")?"pc":"");
       if(j==="mouse"&&!type)type=low(item.kumpulanSewaan).indexOf("lap")>-1?"laptop":"pc";
@@ -14247,14 +14194,14 @@ body{color:var(--v51-text)!important;}
     var unique={};
     sets.forEach(function(set){
       var c=set.comp||{},main=set.type==="laptop"?c.laptop:c.cpu;
-      var identity=serialKey(main&&main.noSiri);
-      if(!identity)identity=serialKey(c.monitor&&c.monitor.noSiri)||serialKey(c.keyboard&&c.keyboard.noSiri)||serialKey(c.mouse&&c.mouse.noSiri);
-      var fp=identity?(set.type+"|"+identity):(set.type+"|"+staffKey(set.name)+"|"+low(main&&main.model)+"|"+low(c.monitor&&c.monitor.model));
+      var identity=serialKey(meaningful(main&&main.noSiri));
+      if(!identity)identity=serialKey(meaningful(c.monitor&&c.monitor.noSiri))||serialKey(meaningful(c.keyboard&&c.keyboard.noSiri))||serialKey(meaningful(c.mouse&&c.mouse.noSiri));
+      var fp=identity?(set.type+"|"+identity):("set|"+set.key);
       var rank=Math.max.apply(null,(set.items||[]).map(function(x){return Number(x.row||0)}).concat([0]));
       var old=unique[fp],oldRank=old?Math.max.apply(null,(old.items||[]).map(function(x){return Number(x.row||0)}).concat([0])):-1;
       if(!old||rank>=oldRank)unique[fp]=set;
     });
-    return Object.keys(unique).map(function(k){return unique[k]}).sort(function(a,b){return a.name.localeCompare(b.name,"ms",{sensitivity:"base"})});
+    rentalSource74=src;rentalLength74=src.length;return rentalCache74=Object.keys(unique).map(function(k){return unique[k]}).sort(function(a,b){return a.name.localeCompare(b.name,"ms",{sensitivity:"base"})});
   }
 
   function counts(){var a=rentalSets();return {pc:a.filter(function(x){return x.type==="pc"}).length,hynik:a.filter(function(x){return x.type==="laptop"&&mainProvider(x)==="hynik"}).length,starza:a.filter(function(x){return x.type==="laptop"&&mainProvider(x)==="starza"}).length,unset:a.filter(function(x){return x.type==="laptop"&&mainProvider(x)==="unset"}).length}}
@@ -14263,6 +14210,7 @@ body{color:var(--v51-text)!important;}
   function ensureTabs(){
     var wrap=q("rentalTabsV38");if(!wrap)return;
     var c=counts(),prev=activeChoice(),want=prev.provider||(prev.tab==="pc"?"pc":"hynik");
+    const sig=[c.pc,c.hynik,c.starza,c.unset].join("/");if(wrap.dataset.tabs74===sig&&wrap.querySelector(".computer-v56-count"))return;wrap.dataset.tabs74=sig;
     if(!wrap.dataset.v56){wrap.dataset.v56="1";wrap.innerHTML=""}
     else wrap.innerHTML="";
     wrap.appendChild(tabButton("PC Sewaan","fa-desktop","pc","",c.pc,want==="pc"));
@@ -14284,10 +14232,17 @@ body{color:var(--v51-text)!important;}
     const vendor=providerLabel(main.pembekal);
     return x.type==="pc"&&vendor!=="Belum Ditetapkan"?'<span class="v72-provider">'+esc(vendor)+'</span>':"";
   }
+  let last74,query74;
   function renderRental(){
     if(currentMode()!=="sewaan")return;
+    const host=q("computerContentV38");if(!host)return;
+    ensureTabs();
+    const choice=activeChoice(),key=[choice.tab,choice.provider,searchText()].join("|");
+    if(host.firstElementChild&&host.firstElementChild===last74&&query74===key&&host.source74===rows())return;
+    query74=key;host.source74=rows();
+    queueMicrotask(()=>{last74=host.firstElementChild;window.labels74?.()});
     if(window.decorateRentalV70)queueMicrotask(window.decorateRentalV70);
-    ensureTabs();var content=q("computerContentV38");if(!content)return;var sets=filtered();displayedV56=sets;var c=counts(),ch=activeChoice();
+    var content=q("computerContentV38");if(!content)return;var sets=filtered();displayedV56=sets;var c=counts(),ch=activeChoice();
     var summary=q("computerSummaryV38");if(summary)summary.innerHTML='<span class="computer-v38-chip">PC Sewaan: <strong>'+c.pc+'</strong></span><span class="computer-v38-chip">Laptop Hynik: <strong>'+c.hynik+'</strong></span><span class="computer-v38-chip">Laptop Starza: <strong>'+c.starza+'</strong></span>'+(c.unset?'<span class="computer-v38-chip">Belum Ditetapkan: <strong>'+c.unset+'</strong></span>':'')+'<span class="computer-v38-chip">Dipaparkan: <strong>'+sets.length+'</strong></span>';
     if(!sets.length){var label=ch.tab==="pc"?"PC Sewaan":("Laptop Sewaan "+(ch.provider==="unset"?"Belum Ditetapkan":ch.provider));content.innerHTML='<div class="computer-v38-empty" data-v56-empty="1">Tiada rekod '+esc(label)+'.</div>';return}
     if(ch.tab==="pc")content.innerHTML='<table class="computer-v38-table rental-exact-v40 rental-v47-table" data-v47="1" data-v56="1"><thead><tr><th>BIL</th><th>NAMA</th><th>EMEL</th><th>MODEL PC</th><th>SERIAL NO PC</th><th>MODEL MONITOR</th><th>SERIAL NO MONITOR</th><th>SERIAL NO KEYBOARD</th><th>SERIAL NO MOUSE</th><th>TINDAKAN</th></tr></thead><tbody>'+sets.map(function(x,i){var d=x.comp||{};return '<tr><td class="c">'+(i+1)+'</td><td><b>'+esc(x.name||"-")+'</b>'+info72(x)+photoLink73(d.cpu||d.laptop)+'</td><td>'+esc(x.email||"-")+'</td><td>'+esc(modelOf(d.cpu))+'</td><td>'+esc(serialOf(d.cpu))+'</td><td>'+esc(modelOf(d.monitor))+'</td><td>'+esc(serialOf(d.monitor))+'</td><td>'+esc(serialOf(d.keyboard))+'</td><td>'+esc(serialOf(d.mouse))+'</td><td>'+actions(i)+'</td></tr>'}).join("")+'</tbody></table>';
@@ -14377,7 +14332,7 @@ body{color:var(--v51-text)!important;}
   document.addEventListener("click",function(ev){var tab=ev.target.closest&&ev.target.closest('#rentalTabsV38 .computer-v38-tab');if(tab)setTimeout(renderRental,12);var mode=ev.target.closest&&ev.target.closest('#computerInventoryOverlayV38 [data-mode]');if(mode)setTimeout(syncModeUi,12);if(ev.target.closest&&ev.target.closest('#pasteAddRowsV46,#pasteClearV46'))setTimeout(function(){if(window.__v56PasteProvider)fillProviderCells(window.__v56PasteProvider)},15);if(ev.target.closest&&ev.target.closest('.inventory-type-card'))setTimeout(syncManualProvider,60)},true);
   document.addEventListener("change",function(ev){if(ev.target&&/^kategori_/.test(ev.target.id||""))setTimeout(syncManualProvider,0)},true);
   document.addEventListener("paste",function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('#pasteBodyV46'))setTimeout(function(){if(window.__v56PasteProvider)fillProviderCells(window.__v56PasteProvider)},20)},true);
-  document.addEventListener("input",function(ev){if(ev.target&&ev.target.id==="computerSearchV38"&&currentMode()==="sewaan")setTimeout(renderRental,5)},true);
+
   document.addEventListener("click",function(ev){var orig=ev.target.closest&&ev.target.closest('#pasteTabsV46 [data-mode]');if(orig&&orig.dataset.mode!=="laptop"){window.__v56PasteProvider="";setTimeout(function(){preparePaste("")},0)}},true);
 
   var baseOpen=window.openComputerInventoryV38;if(typeof baseOpen==="function"&&!baseOpen.__v56){var ow=function(){var out=baseOpen.apply(this,arguments);setTimeout(function(){hook();syncModeUi()},35);return out};ow.__v56=true;window.openComputerInventoryV38=ow}
@@ -14424,29 +14379,10 @@ body{color:var(--v51-text)!important;}
   function rowNums(set){return (set.items||[]).map(function(x){return Number(x.row||0)}).filter(Boolean)}
 
   function rentalSets(){
-    var list=rows().filter(function(x){var j=low(x&&x.jenisPerkakasan);return active(x)&&low(x&&x.kategori)==="sewaan"&&["cpu","monitor","keyboard","mouse","laptop"].indexOf(j)>-1});
-    var map={};
-    list.forEach(function(item){
-      var j=low(item.jenisPerkakasan),type=j==="laptop"?"laptop":((j==="cpu"||j==="monitor"||j==="keyboard")?"pc":"");
-      if(j==="mouse"&&!type)type=low(item.kumpulanSewaan).indexOf("lap")>-1?"laptop":"pc";
-      var holder=s(item.namaStaff||item.namaPemegang||item.nama)||"Tanpa Nama";
-      var key=s(item.kumpulanSewaan)||("legacy:"+type+":"+staffKey(holder));
-      if(!map[key])map[key]={key:key,type:type||"pc",name:holder,email:s(item.emailStaff),items:[]};
-      map[key].items.push(item);if(!map[key].email&&item.emailStaff)map[key].email=s(item.emailStaff);
-    });
-    var sets=Object.keys(map).map(function(k){var z=map[k],c={};z.items.forEach(function(i){c[low(i.jenisPerkakasan)]=i});z.comp=c;if(c.laptop&&!c.cpu)z.type="laptop";else if(c.cpu)z.type="pc";return z});
-    var unique={};
-    sets.forEach(function(set){
-      var c=set.comp||{},main=set.type==="laptop"?c.laptop:c.cpu;
-      var identity=serialKey(main&&main.noSiri);if(!identity)identity=serialKey(c.monitor&&c.monitor.noSiri)||serialKey(c.keyboard&&c.keyboard.noSiri)||serialKey(c.mouse&&c.mouse.noSiri);
-      var fp=identity?(set.type+"|"+identity):(set.type+"|"+staffKey(set.name)+"|"+low(main&&main.model)+"|"+low(c.monitor&&c.monitor.model));
-      var rank=Math.max.apply(null,(set.items||[]).map(function(x){return Number(x.row||0)}).concat([0]));
-      var old=unique[fp],oldRank=old?Math.max.apply(null,(old.items||[]).map(function(x){return Number(x.row||0)}).concat([0])):-1;
-      if(!old||rank>=oldRank)unique[fp]=set;
-    });
-    return Object.keys(unique).map(function(k){var z=unique[k];z.__v57key=setKey(z);return z}).sort(function(a,b){return a.name.localeCompare(b.name,"ms",{sensitivity:"base"})});
+    const a=window.pkpjGetRentalSetsV62();
+    if(a.length&&!a[0].__v57key)a.forEach(x=>x.__v57key=x.type+"|"+x.key);
+    return a;
   }
-
   function filtered(){var ch=activeChoice(),needle=searchText();return rentalSets().filter(function(set){
     if(ch.tab==="pc"&&set.type!=="pc")return false;
     if(ch.tab==="laptop"){if(set.type!=="laptop")return false;var p=mainProvider(set);if(ch.provider==="Hynik"&&p!=="hynik")return false;if(ch.provider==="Starza"&&p!=="starza")return false;if(ch.provider==="unset"&&p!=="unset")return false;}
@@ -14541,12 +14477,12 @@ body{color:var(--v51-text)!important;}
     var sets=filtered(),head=table.querySelector("thead tr");
     if(head&&!head.querySelector(".v57-select-col")){var th=document.createElement("th");th.className="v57-select-col";th.innerHTML='<i class="fa-solid fa-check-double" title="Pilih untuk tindakan pukal"></i>';head.insertBefore(th,head.firstChild)}
     var trs=table.querySelectorAll("tbody tr");
-    trs.forEach(function(tr,i){var set=sets[i];if(!set)return;var td=tr.querySelector("td.v57-select-col");if(!td){td=document.createElement("td");td.className="v57-select-col";tr.insertBefore(td,tr.firstChild)}var checked=selected.has(set.__v57key);td.innerHTML='<input type="checkbox" class="v57-row-check" '+(checked?'checked':'')+' aria-label="Pilih set">';tr.classList.toggle("v57-selected-row",checked);var cb=td.querySelector("input");cb.dataset.key=set.__v57key;cb.onchange=function(){if(this.checked)selected.add(set.__v57key);else selected.delete(set.__v57key);tr.classList.toggle("v57-selected-row",this.checked);updateToolbar()}});
+    trs.forEach(function(tr,i){var set=sets[i];if(!set)return;var td=tr.querySelector("td.v57-select-col");if(!td){td=document.createElement("td");td.className="v57-select-col";tr.insertBefore(td,tr.firstChild)}td.dataset.label="Pilih";var checked=selected.has(set.__v57key);const existing=td.querySelector("input");if(existing&&existing.dataset.key===set.__v57key){existing.checked=checked;tr.classList.toggle("v57-selected-row",checked);return}td.innerHTML='<input type="checkbox" class="v57-row-check" '+(checked?'checked':'')+' aria-label="Pilih set">';tr.classList.toggle("v57-selected-row",checked);var cb=td.querySelector("input");cb.dataset.key=set.__v57key;cb.onchange=function(){if(this.checked)selected.add(set.__v57key);else selected.delete(set.__v57key);tr.classList.toggle("v57-selected-row",this.checked);updateToolbar()}});
     updateToolbar();
   }
 
   window.decorateRentalV70=decorateTable;
-  function schedule(){setTimeout(decorateTable,25);setTimeout(decorateTable,110)}
+  let decorateTimer74;function schedule(){clearTimeout(decorateTimer74);decorateTimer74=setTimeout(decorateTable,38)}
 
   async function moveSelected(){
     var target=s(q("rentalBulkTargetV57")&&q("rentalBulkTargetV57").value);if(!target||!selected.size)return;
@@ -14567,7 +14503,7 @@ body{color:var(--v51-text)!important;}
   }
 
   document.addEventListener("click",function(ev){if(ev.target.closest&&ev.target.closest('#rentalTabsV38 .computer-v38-tab,#computerInventoryOverlayV38 [data-mode],.rental-v47-save,.rental-v47-delete'))schedule()},true);
-  document.addEventListener("input",function(ev){if(ev.target&&ev.target.id==="computerSearchV38"){selected.clear();updateToolbar();schedule()}},true);
+  document.addEventListener("input",function(ev){if(ev.target&&ev.target.id==="computerSearchV38"){selected.clear();schedule()}},true);
   var baseOpen=window.openComputerInventoryV38;if(typeof baseOpen==="function"&&!baseOpen.__v57){var ow=function(){var out=baseOpen.apply(this,arguments);schedule();return out};ow.__v57=true;window.openComputerInventoryV38=ow}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(schedule,220)});else setTimeout(schedule,220);
 })();
@@ -14628,72 +14564,74 @@ body.voip-only-mode #formPage .voip-form-intro{font-weight:500}
     return !j||/^(tiada|tidak berkaitan)$/.test(j)?"Belum Dikelaskan":"Lain-lain";
   }
   function stamp(x){return Number(x&&x.row||0)||0}
+  // One inventory snapshot for the hub and all detail screens.
+  let source74=null,snapshot74=null;
   function model(){
-    var raw=allRows(), map=new Map(),rentalSetRows=new Set();
-    var rentals=typeof window.pkpjGetRentalSetsV62==="function"?window.pkpjGetRentalSetsV62():[];
-    function add(item,g,ident,fallback){
-      var k=ident?(g+"|S|"+key(ident)):(g+"|R|"+fallback),prev=map.get(k);
-      if(!prev||stamp(item)>=stamp(prev.item))map.set(k,{item:item||{},group:g});
-    }
-    rentals.forEach(function(set,i){
-      var comp=set.comp||{},primary=set.type==="laptop"?comp.laptop:comp.cpu,part=primary||comp.monitor||comp.keyboard||comp.mouse||(set.items||[])[0];
-      (set.items||[]).forEach(function(x){if(x&&stamp(x))rentalSetRows.add(stamp(x))});
-      if(!part)return;
-      var group=set.type==="laptop"?"Laptop":"CPU / Desktop",identity=valid(primary&&primary.noSiri)||valid(part.noSiri)||valid(part.tagAset)||valid(part.noInventori);
-      add(part,group,identity,"SEWA-"+(set.key||i));
+    const raw=allRows();
+    if(source74===raw&&snapshot74&&snapshot74.length===raw.length)return snapshot74;
+    const groups=Object.create(null), counts=Object.create(null);
+    names.forEach(g=>groups[g]=[]);
+    const rentals=window.pkpjGetRentalSetsV62(),owned={ict:[],pkpj:[]},used=new Set(),units=new Map();
+    rentals.forEach(set=>set.items.forEach(x=>used.add(x)));
+    raw.forEach((x,i)=>{
+      if(!x||completed(x)||used.has(x))return;
+      let group=category(x),cat=low(x.kategori),kind=low(x.jenisPerkakasan);
+      const pc=group==="CPU / Desktop"||group==="Laptop";
+      const destination=pc&&(cat==="ict"||cat==="pkpj")?cat:"";
+      if(pc&&!destination)group="Belum Dikelaskan";
+      const sn=key(valid(x.noSiri)),tag=key(valid(x.tagAset)||valid(x.noInventori));
+      const id=sn?"S"+sn:tag?"T"+group+"|"+destination+"|"+tag:"R"+(stamp(x)||i);
+      const before=units.get(id);
+      if(!before||stamp(x)>=stamp(before.x))units.set(id,{x,group,destination});
     });
-    raw.forEach(function(x,i){
-      if(!x||completed(x))return;
-      var j=low(x.jenisPerkakasan),cat=low(x.kategori),isComponent=cat==="sewaan"&&/^(cpu|laptop|monitor|keyboard|mouse)$/.test(j);
-      if(isComponent&&rentalSetRows.has(stamp(x)))return;
-      // Aset dalam proses pelupusan/retired tanpa kumpulan aktif masih kekal dikira sebagai satu unit.
-      if(isComponent&&cat==="sewaan"&&/^(monitor|keyboard|mouse)$/.test(j)){
-        // Komponen sewaan tanpa aset utama tidak dipadam; hanya jangan gandakan set yang diketahui.
-        var staff=low(x.namaStaff||x.namaPemegang||x.nama),attached=rentals.some(function(set){return low(set.name)===staff});
-        if(attached)return;
-      }
-      var g=category(x),identity=valid(x.noSiri)||valid(x.tagAset)||valid(x.noInventori);
-      add(x,g,identity,stamp(x)?String(stamp(x)):"IX"+i);
+    units.forEach(({x,group,destination})=>{
+      if(destination)owned[destination].push(x);
+      else groups[group].push(x);
     });
-    var counts={};names.forEach(function(n){counts[n]=0});map.forEach(function(unit){counts[unit.group]=(counts[unit.group]||0)+1});
-    return {total:map.size,counts:counts};
+    const collator=new Intl.Collator("ms",{sensitivity:"base",numeric:true});
+    const sort=(a,b)=>collator.compare(str(a.namaStaff||a.namaPemegang||a.nama),str(b.namaStaff||b.namaPemegang||b.nama))||stamp(a)-stamp(b);
+    Object.values(owned).forEach(a=>a.sort(sort));
+    names.forEach(g=>{groups[g].sort(sort);counts[g]=groups[g].length});
+    const split={sewaan:rentals.length,ict:owned.ict.length,pkpj:owned.pkpj.length};
+    counts["CPU / Desktop"]=split.sewaan+split.ict+split.pkpj;
+    const total=names.reduce((sum,g)=>sum+counts[g],0);
+    source74=raw;
+    return snapshot74={length:raw.length,groups,owned,split,counts,total};
   }
+  window.inventory74=model;
+  function setText(el,text){if(el&&el.textContent!==String(text))el.textContent=String(text)}
   function sync(){
     pending=null;
-    if(!allRows().length)return;
-    var m=model(),total=document.getElementById("total");if(total)total.textContent=String(m.total);
-    var hub=document.getElementById("assetCategoryHubV32");
+    const m=model(),hub=document.getElementById("assetCategoryHubV32"),page=document.getElementById("tablePage");
+    setText(document.getElementById("total"),m.total);
+    document.querySelectorAll("#v67MainView [data-v67-category]").forEach(b=>{
+      let badge=b.querySelector(".qty74");
+      if(!badge){badge=document.createElement("span");badge.className="qty74";b.querySelector(".v67-card-copy").appendChild(badge)}
+      setText(badge,m.split[b.dataset.v67Category]+" aset");
+    });
+    if(!page||page.classList.contains("table-mode"))return;
     if(hub){
-      var cards=Array.from(hub.querySelectorAll(".asset-category-card-v32"));
-      var combined=cards.some(function(c){return low(c.querySelector(".asset-category-name-v32")&&c.querySelector(".asset-category-name-v32").textContent)==="pc / laptop"});
-      names.forEach(function(g){
-        var exists=cards.some(function(c){return str(c.dataset.group)===g;});
-        if(!exists&&(m.counts[g]||0)>0){
-          var b=document.createElement("button");b.type="button";b.className="asset-category-card-v32";b.dataset.group=g;
-          var ic=document.createElement("span");ic.className="asset-category-icon-v32";ic.innerHTML='<i class="fa-solid '+icons[g]+'"></i>';
-          var nm=document.createElement("span");nm.className="asset-category-name-v32";nm.textContent=g;
-          var ct=document.createElement("span");ct.className="asset-category-count-v32";b.append(ic,nm,ct);
-          b.onclick=function(){if(typeof window.openInventoryGroupFromHubV32==="function")window.openInventoryGroupFromHubV32(g)};
-          hub.appendChild(b);cards.push(b);
-        }
-      });
-      cards.forEach(function(card){
-        var g=str(card.dataset.group),name=low(card.querySelector(".asset-category-name-v32")&&card.querySelector(".asset-category-name-v32").textContent),c=card.querySelector(".asset-category-count-v32");
-        var isLaptopOnly=g==="Laptop";
-        if(isLaptopOnly){if(combined){card.style.setProperty("display","none","important");card.dataset.v44Hidden="1";}else{card.removeAttribute("data-v44-hidden");card.style.removeProperty("display");}}
-        if(!c) return;
-        var n=(combined&&name==="pc / laptop")?((m.counts["CPU / Desktop"]||0)+(m.counts.Laptop||0)):(m.counts[g]||0);
-        c.textContent=n+" aset";
-      });
+      const list=names.filter(g=>g!=="Laptop"&&(m.counts[g]||g==="Lain-lain"||g==="Printer"||g==="CPU / Desktop"));
+      const signature=list.join("|");
+      if(hub.dataset.groups74!==signature||hub.children.length!==list.length){
+        hub.replaceChildren();
+        list.forEach(g=>{
+          const b=document.createElement("button");b.type="button";b.className="asset-category-card-v32";b.dataset.group=g;
+          const title=g==="CPU / Desktop"?"PC / Laptop":g;
+          b.innerHTML='<span class="asset-category-icon-v32"><i class="fa-solid '+icons[g]+'"></i></span><span class="asset-category-name-v32">'+title+'</span><span class="asset-category-count-v32"></span>';
+          b.onclick=()=>window.openInventoryGroupFromHubV32(g);
+          hub.appendChild(b);
+        });
+        hub.dataset.groups74=signature;
+      }
+      Array.from(hub.children).forEach(b=>setText(b.querySelector(".asset-category-count-v32"),m.counts[b.dataset.group]+" aset"));
     }
-    var page=document.getElementById("tablePage"),inHub=page&&!page.classList.contains("table-mode");
-    if(inHub){
-      var count=document.getElementById("masterInventoryCount");if(count)count.textContent=String(m.total);
-      var e=document.querySelector("#enterpriseDataState b");if(e)e.textContent=m.total+" aset (kiraan unit / set)";
-      var sub=document.getElementById("masterInventoryPageSubtitle");if(sub)sub.textContent="Kiraan satu unit atau satu set PC Sewaan sebagai satu aset. No. Siri yang sama dikira sekali.";
-    }
+    setText(document.getElementById("masterInventoryCount"),m.total);
+    setText(document.querySelector("#enterpriseDataState b"),m.total+" aset aktif dipaparkan");
+    setText(document.getElementById("masterInventoryPageSubtitle"),"Set sewaan dikira sebagai satu aset. Nombor siri yang sama dikira sekali.");
   }
-  function schedule(){if(pending!==null)clearTimeout(pending);pending=setTimeout(sync,170)}
+  window.syncHub74=sync;
+  function schedule(){if(pending===null)pending=requestAnimationFrame(sync)}
   window.pkpjSyncInventoryCountsV62=function(){schedule()};
   // Sumber data dan pemaparan asal tidak ditukar. Selaraskan angka selepas render asal selesai.
   var oldStats=window.stats;if(typeof oldStats==="function"&&!oldStats.__v62){var st=function(){var r=oldStats.apply(this,arguments);schedule();return r};st.__v62=true;window.stats=st;try{stats=st}catch(e){}}
@@ -15359,7 +15297,7 @@ body.voip-only-mode #formPage .voip-form-intro{font-weight:500}
  function showStage(stage){
    var overlay=ensure();if(!overlay)return;
    if(stage!=='table'&&window.resetRentalV70)window.resetRentalV70();
-   currentView=stage;
+   currentView=stage;window.syncHub74?.();
    overlay.classList.remove('v67-stage-main','v67-stage-rental','v67-stage-table');
    overlay.classList.add('v67-stage-'+stage);
    var body=q('.computer-v38-body',overlay);if(body)body.scrollTop=0;
@@ -15396,11 +15334,12 @@ body.voip-only-mode #formPage .voip-form-intro{font-weight:500}
    var label=gid('v67DetailLabel');if(label){label.className='v67-detail-label '+(type==='ict'?'ict':type==='pkpj'?'pkpj':'');var icon=q('i',label);if(icon)icon.className=type==='ict'?'fa-solid fa-computer':type==='pkpj'?'fa-solid fa-boxes-stacked':'fa-solid fa-laptop';}
    var c=gid('v67ChangeRental');if(c)c.hidden=type!=='sewaan';
  }
+ window.labels74=applyResponsiveLabels;
  function applyResponsiveLabels(){
    var table=q('#computerContentV38 table');if(!table)return;
    var headers=Array.from(table.querySelectorAll('thead th')).map(function(x){return (x.textContent||'').trim();});
    if(!headers.length)return;
-   table.querySelectorAll('tbody tr').forEach(function(tr){Array.from(tr.children).forEach(function(cell,i){if(cell.tagName==='TD'&&!cell.hasAttribute('data-label'))cell.setAttribute('data-label',headers[i]||'Maklumat');});});
+   table.querySelectorAll('tbody tr').forEach(function(tr){Array.from(tr.children).forEach(function(cell,i){if(cell.tagName==='TD'&&!cell.classList.contains('v57-select-col')&&headers[i])cell.setAttribute('data-label',headers[i]);});});
  }
  function chooseRental(kind){
    clickMode('sewaan');
@@ -15644,4 +15583,52 @@ function photoLink73(x){
  return '<a style="display:block;color:#2154bb;font-weight:600" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(getImageOpenUrl(url))+'">Lihat gambar</a>';
 }
 </script>
-</body>
+<style id="responsive74">
+#computerInventoryOverlayV38 .v67-card-copy{grid-template-columns:auto auto;align-items:center;justify-content:start;gap:8px!important}
+#computerInventoryOverlayV38 .v67-card-copy strong{grid-column:1/-1}
+.qty74{color:white;background:#0d193a4d;border:1px solid #ffffff75;border-radius:20px;padding:5px 10px;white-space:nowrap;font:bold 13px Arial}
+#computerContentV38 tbody tr{content-visibility:auto;contain-intrinsic-size:auto 50px}
+@media screen and (max-width:760px){
+#computerInventoryOverlayV38 .computer-v38-modal{height:100dvh!important;max-height:100dvh!important}
+#computerInventoryOverlayV38.v67-enabled .computer-v38-body{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important;overflow:auto!important}
+#computerInventoryOverlayV38 .computer-v38-body>*{flex-shrink:0!important;min-width:0}
+#computerInventoryOverlayV38 #computerToolbarV38{height:auto!important;flex-wrap:wrap!important;gap:6px!important}
+#computerInventoryOverlayV38 #computerToolbarV38 #computerSearchV38{width:100%!important;flex:1 0 100%!important;min-height:40px!important;font-size:16px!important}
+#computerInventoryOverlayV38 #computerToolbarV38 select{flex:1 0 100%!important;min-height:37px!important;width:100%!important}
+#computerInventoryOverlayV38 #rentalBulkMoveV57{gap:6px!important;padding:8px!important}
+#computerInventoryOverlayV38 #rentalBulkMoveV57 button,#computerInventoryOverlayV38 #rentalBulkMoveV57 select{min-height:37px!important;font-size:12px!important;flex:1 1 auto!important}
+#computerInventoryOverlayV38 #rentalBulkMoveV57 input,.v57-row-check{width:20px!important;height:20px!important}
+#computerInventoryOverlayV38 #computerContentV38{height:auto!important;max-height:none!important;overflow:visible!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#computerContentV38 table,#computerContentV38 table tbody{display:block!important;width:100%!important;min-width:0!important}
+#computerContentV38 table thead{display:none!important}
+#computerContentV38 table tbody tr{display:block!important;min-width:0!important;width:100%!important;margin:0 0 12px!important;border:1px solid #d6e1ef!important;border-radius:15px!important;padding:5px 11px!important;background:white!important;contain-intrinsic-size:auto 405px}
+#computerInventoryOverlayV38 #computerContentV38 table tbody tr td{display:grid!important;grid-template-columns:38% minmax(0,1fr)!important;gap:3px 9px!important;align-items:center!important;text-align:left!important;min-width:0!important;width:100%!important;max-width:none!important;font:500 13px/1.4 Arial!important;overflow-wrap:anywhere!important;white-space:normal!important;padding:8px 0!important;border:0!important;border-bottom:1px solid #edf1f6!important;position:static!important}
+#computerInventoryOverlayV38 #computerContentV38 table tbody tr td:before{content:attr(data-label)!important;display:block!important;text-align:left!important;color:#546887!important;font:700 10px/1.4 Arial!important;position:static!important;width:auto!important;white-space:normal!important}
+#computerContentV38 table td>*{grid-column:2;min-width:0}
+#computerInventoryOverlayV38 #computerContentV38 table tbody tr td:last-child{display:flex!important;justify-content:flex-end!important;flex-wrap:wrap!important;border:none!important}
+#computerInventoryOverlayV38 #computerContentV38 table tbody tr td:last-child:before{display:none!important}
+#computerInventoryOverlayV38 #computerContentV38 table td button{min-height:36px!important;min-width:65px!important;font-size:12px!important}
+#computerInventoryOverlayV38 #computerContentV38 .v57-selected-row{outline:2px solid #3b82f6}
+#computerInventoryOverlayV38 .v67-rental-dialog{max-height:94dvh!important;overflow:auto!important}
+#computerInventoryOverlayV38 .v67-card-copy strong{font-size:16px!important}
+#computerInventoryOverlayV38 .v67-card-copy{gap:5px!important}
+#computerInventoryOverlayV38 .qty74{font-size:12px;padding:4px 8px}
+#assetCategoryHubV32 .asset-category-card-v32{min-width:0!important}
+#assetCategoryHubV32 .asset-category-name-v32{font-size:12px!important;white-space:normal!important;line-height:1.25!important}
+#assetCategoryHubV32 .asset-category-count-v32{font-size:12px!important}
+#enterpriseDataState b{font-size:12px!important}
+#quick73{max-height:96dvh;width:96vw}
+#quick73 form{max-height:95dvh}
+#quick73 #mode73{padding:8px 11px;gap:5px}
+#quick73 #mode73 button,#mode73 b{font-size:11px;padding:9px 7px}
+#quick73 footer{padding:9px 12px calc(9px + env(safe-area-inset-bottom))}
+#quick73 #base73 input,#quick73 #base73 select{font-size:16px}
+#pasteExcelOverlayV46 .paste-v46-modal{max-height:100dvh!important;height:100dvh!important}
+#pasteExcelOverlayV46 #pasteTabsV46{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#pasteExcelOverlayV46 .paste-v46-body{min-height:0!important;overflow:auto!important}
+#pasteExcelOverlayV46 .paste-v46-body>*{flex-shrink:0!important}
+#pasteExcelOverlayV46 .paste-v46-wrap{max-height:48dvh!important;min-height:180px!important;overflow:auto!important}
+}
+</style>
+
+</body></html>
