@@ -12838,15 +12838,19 @@ body.inventory-entry-v39-open,body.inventory-import-v39-open{overflow:hidden!imp
 @media(max-width:760px){.paste-v46-overlay{padding:0}.paste-v46-modal{width:100%;max-height:100vh;height:100vh;border-radius:0}.paste-v46-tabs{grid-template-columns:1fr 1fr}.paste-v46-body{padding:9px}.paste-v46-save{margin-left:0;width:100%;justify-content:center}.paste-v46-actions-bottom{display:grid;grid-template-columns:1fr 1fr}.paste-v46-actions-bottom .paste-v46-save{grid-column:1 / -1}.paste-v46-table{font-size:10px}}
 </style>
 
-<script id="pkpjPasteExcelV46Logic">
+<style>
+#pasteBodyV46 .invalid75 td,#pasteBodyV46 .invalid75 .paste-v46-cell{background:#fff0f0!important;color:#8b1b1b!important}
+#pasteSummaryV46 .err75{flex-basis:100%;max-height:88px;overflow:auto;white-space:pre-wrap;color:#a11;font-size:12px}
+#layout75:not([hidden]){display:block;margin-top:5px}#order75{max-width:100%;border:1px solid #aac3e8;background:white;border-radius:7px;padding:5px}
+</style><script id="pkpjPasteExcelV46Logic">
 (function(){
   "use strict";
   var activeModeV46="pc";
   var sourceLabelV46="Tampal Excel V46";
   var defs={
     pc:{label:"PC Sewaan",icon:"fa-desktop",cols:["BIL","NAMA","EMEL","MODEL PC","SERIAL NO PC","MODEL MONITOR","SERIAL NO MONITOR","SERIAL NO KEYBOARD","SERIAL NO MOUSE"]},
-    laptop:{label:"Laptop Sewaan",icon:"fa-laptop",cols:["BIL","NAMA","EMEL","SERIAL NO PC","SERIAL NO MOUSE","MODEL LAPTOP","PENYEDIA SEWAAN"]},
-    pkpj:{label:"PC / Laptop PKPJ",icon:"fa-landmark",cols:["BIL","NAMA","NO.K/P BARU","GRED","JAWATAN","MODEL KOMPUTER / LAPTOP","NO. SIRI / NO. DAFTAR ASET","WINDOWS","TAHUN","PROCESSOR","RAM","SYSTEM TYPE","PRODUCT ID","MONITOR - JENAMA","MONITOR - NO. SIRI","PAPAN KEKUNCI / TETIKUS - JENAMA","PAPAN KEKUNCI / TETIKUS - NO. SIRI"]},
+    laptop:{label:"Laptop Sewaan",icon:"fa-laptop",cols:["BIL","NAMA","EMEL","MODEL LAPTOP","SERIAL NO LAPTOP","SERIAL NO MOUSE","PENYEDIA SEWAAN"]},
+    pkpj:{label:"PC / Laptop PKPJ",icon:"fa-landmark",cols:["BIL","NAMA","NO.K/P BARU","GRED","JAWATAN","MODEL KOMPUTER / LAPTOP","NO. SIRI / NO. DAFTAR ASET","WINDOWS","TAHUN","PROCESSOR","RAM","SYSTEM TYPE","PRODUCT ID","MONITOR - JENAMA","MONITOR - NO. SIRI","PAPAN KEKUNCI / TETIKUS - JENAMA","PAPAN KEKUNCI / TETIKUS - NO. SIRI","JENIS"]},
     ict:{label:"PC / Laptop ICT",icon:"fa-computer",cols:["BIL","NAMA","JENIS","JENAMA","MODEL","NO. SIRI","TAG ASET","LOKASI","STATUS"]},
     general:{label:"Inventori Biasa",icon:"fa-boxes-stacked",cols:["TAHUN","NAMA STAFF","JENIS PERKAKASAN","KATEGORI","JENAMA","MODEL","NO SIRI","TAG ASET","LOKASI","STATUS","TARIKH","PEMBEKAL","NO INVENTORI","CATATAN","EMEL"]}
   };
@@ -12861,13 +12865,13 @@ body.inventory-entry-v39-open,body.inventory-import-v39-open{overflow:hidden!imp
   function ensureUi(){
     if(ui("pasteExcelOverlayV46"))return;
     var o=document.createElement("div");o.id="pasteExcelOverlayV46";o.className="paste-v46-overlay";
-    o.innerHTML='<div class="paste-v46-modal"><div class="paste-v46-head"><h3><i class="fa-solid fa-table-cells"></i> Tampal Data Dari Excel</h3><button type="button" class="paste-v46-close" id="pasteCloseV46">Tutup</button></div><div class="paste-v46-body"><div class="paste-v46-tabs" id="pasteTabsV46"></div><div class="paste-v46-note" id="pasteNoteV46"><b>Cara guna:</b> Di Excel, highlight baris data yang hendak dimasukkan → <b>Ctrl+C</b> → klik sel pertama di bawah → <b>Ctrl+V</b>. Sistem akan pecahkan nilai ikut kolum secara automatik. Tidak perlu upload fail.</div><div id="contextExcel73"></div><div class="paste-v46-actions-top"><input type="file" id="workbook73" accept=".xls,.xlsx,.csv" hidden><button id="import73" type="button" class="paste-v46-btn paste-v46-add">Import Fail Excel</button><select id="sheet73" aria-label="Pilih helaian" hidden></select><button type="button" class="paste-v46-btn paste-v46-add" id="pasteAddRowsV46"><i class="fa-solid fa-plus"></i> Tambah 10 Baris</button><button type="button" class="paste-v46-btn paste-v46-clear" id="pasteClearV46"><i class="fa-solid fa-eraser"></i> Kosongkan Grid</button></div><div class="paste-v46-summary" id="pasteSummaryV46"></div><div class="paste-v46-wrap"><table class="paste-v46-table"><thead><tr id="pasteHeadV46"></tr></thead><tbody id="pasteBodyV46"></tbody></table></div><div class="paste-v46-progress" id="pasteProgressV46"></div><div class="paste-v46-actions-bottom"><button type="button" class="paste-v46-btn paste-v46-cancel" id="pasteCancelV46">Batal</button><button type="button" class="paste-v46-btn paste-v46-save" id="pasteSaveV46"><i class="fa-solid fa-floppy-disk"></i> Simpan Data Tampalan</button></div></div></div>';
+    o.innerHTML='<div class="paste-v46-modal"><div class="paste-v46-head"><h3><i class="fa-solid fa-table-cells"></i> Tampal Data Dari Excel</h3><button type="button" class="paste-v46-close" id="pasteCloseV46">Tutup</button></div><div class="paste-v46-body"><div class="paste-v46-tabs" id="pasteTabsV46"></div><div class="paste-v46-note" id="pasteNoteV46"><b>Tampal bersama tajuk kolum Excel</b> untuk padanan automatik. Jika tiada tajuk, ikut susunan grid dan semak nombor siri. <label id="layout75" hidden>Susunan laptop tanpa tajuk <select id="order75"><option value="auto">Auto</option><option value="normal">Model → Siri laptop → Siri mouse</option><option value="old">Siri laptop → Siri mouse → Model</option><option value="alt">Model → Siri mouse → Siri laptop</option></select> (pilih sebelum tampal)</label></div><div id="contextExcel73"></div><div class="paste-v46-actions-top"><input type="file" id="workbook73" accept=".xls,.xlsx,.csv" hidden><button id="import73" type="button" class="paste-v46-btn paste-v46-add">Import Fail Excel</button><select id="sheet73" aria-label="Pilih helaian" hidden></select><button type="button" class="paste-v46-btn paste-v46-add" id="pasteAddRowsV46"><i class="fa-solid fa-plus"></i> Tambah 10 Baris</button><button type="button" class="paste-v46-btn paste-v46-clear" id="pasteClearV46"><i class="fa-solid fa-eraser"></i> Kosongkan Grid</button></div><div class="paste-v46-summary" id="pasteSummaryV46"></div><div class="paste-v46-wrap"><table class="paste-v46-table"><thead><tr id="pasteHeadV46"></tr></thead><tbody id="pasteBodyV46"></tbody></table></div><div class="paste-v46-progress" id="pasteProgressV46"></div><div class="paste-v46-actions-bottom"><button type="button" class="paste-v46-btn paste-v46-cancel" id="pasteCancelV46">Batal</button><button type="button" class="paste-v46-btn paste-v46-save" id="pasteSaveV46"><i class="fa-solid fa-floppy-disk"></i> Simpan Data Tampalan</button></div></div></div>';
     document.body.appendChild(o);
     installFile73();var tabs=ui("pasteTabsV46");
     ["pc","laptop","ict","pkpj","general"].forEach(function(k){var d=defs[k],b=document.createElement("button");b.type="button";b.className="paste-v46-tab";b.dataset.mode=k;b.innerHTML='<i class="fa-solid '+d.icon+'"></i><span><b>'+d.label+'</b><small>'+d.cols.length+' kolum</small></span>';b.onclick=function(){route73=null;setMode(k)};tabs.appendChild(b)});
     ui("pasteCloseV46").onclick=closePaste;ui("pasteCancelV46").onclick=closePaste;ui("pasteAddRowsV46").onclick=function(){addRows(10)};ui("pasteClearV46").onclick=function(){if(confirm("Kosongkan semua data dalam grid tampalan?")){renderGrid(20)}};ui("pasteSaveV46").onclick=savePaste;
     ui("pasteBodyV46").addEventListener("paste",handlePaste);
-    ui("pasteBodyV46").addEventListener("input",updateSummary);
+    let timer75;ui("pasteBodyV46").addEventListener("input",()=>{clearTimeout(timer75);timer75=setTimeout(updateSummary,120)});
     o.addEventListener("click",function(ev){if(ev.target===o)closePaste()});
   }
   let route73=null,workbook73=null;
@@ -12880,21 +12884,7 @@ body.inventory-entry-v39-open,body.inventory-import-v39-open{overflow:hidden!imp
     const which=ui("sheet73").value,book=workbook73;
     if(!book||!which)return;
     const vals=XLSX.utils.sheet_to_json(book.Sheets[which],{header:1,raw:false,defval:"",blankrows:false});
-    while(vals.length&&looksHeader(vals[0].map(s)))vals.shift();
-    if(!vals.length)return alert("Helaian ini kosong.");
-    const size=defs[activeModeV46].cols.length;
-    if(vals.some(row=>row.slice(size).some(x=>s(x))))return alert("Kolum melebihi format tab ini. Semak helaian dan tab pilihan.");
-    if(gridRows().length&&!confirm("Gantikan data dalam grid dengan helaian ini?"))return;
-    renderGrid(Math.max(20,vals.length));
-    const body=ui("pasteBodyV46");
-    vals.forEach((row,i)=>row.slice(0,size).forEach((value,j)=>body.children[i].children[j].firstChild.textContent=s(value)));
-    defaultsInGrid73();updateSummary();
-  }
-  function defaultsInGrid73(){
-    const vendor=route73?.mode===activeModeV46?route73.vendor:window.__v56PasteProvider;
-    if(activeModeV46==="laptop"&&vendor)ui("pasteBodyV46").querySelectorAll("tr").forEach(tr=>{
-      if(tr.children[1].textContent.trim())tr.children[6].firstChild.textContent=vendor;
-    });
+    insert75(vals,null);
   }
   function installFile73(){
     ui("import73").onclick=()=>ui("workbook73").click();
@@ -12907,37 +12897,248 @@ body.inventory-entry-v39-open,body.inventory-import-v39-open{overflow:hidden!imp
         const menu=ui("sheet73");menu.replaceChildren(new Option("Pilih helaian",""),...workbook73.SheetNames.map(n=>new Option(n,n)));
         menu.hidden=false;
         if(workbook73.SheetNames.length===1){menu.selectedIndex=1;loadSheet73()}
-      }catch(err){alert("Fail tidak dapat dibaca. Semak format Excel.")}
+      }catch(err){alert(err.message||"Fail tidak dapat dibaca. Semak format Excel.")}
     };
   }
-  function setMode(mode){activeModeV46=defs[mode]?mode:"pc";ui("pasteTabsV46").querySelectorAll("[data-mode]").forEach(function(x){x.classList.toggle("active",x.dataset.mode===activeModeV46)});excelDefaults73();renderGrid(20)}
+  function setMode(mode){ui("layout75").hidden=mode!=="laptop";ui("order75").value="auto";ui("pasteProgressV46").textContent="";activeModeV46=defs[mode]?mode:"pc";ui("pasteTabsV46").querySelectorAll("[data-mode]").forEach(function(x){x.classList.toggle("active",x.dataset.mode===activeModeV46)});excelDefaults73();renderGrid(20)}
   function renderGrid(count){var d=defs[activeModeV46],head=ui("pasteHeadV46"),body=ui("pasteBodyV46");head.innerHTML=d.cols.map(function(c){return "<th>"+esc(c)+"</th>"}).join("");body.innerHTML="";addRows(count||20);updateSummary();setTimeout(function(){var c=body.querySelector(".paste-v46-cell");if(c)c.focus()},50)}
   function addRows(count){var body=ui("pasteBodyV46"),d=defs[activeModeV46];for(var r=0;r<count;r++){var tr=document.createElement("tr");for(var c=0;c<d.cols.length;c++){var td=document.createElement("td");var div=document.createElement("div");div.className="paste-v46-cell";div.contentEditable="true";div.spellcheck=false;div.dataset.col=String(c);td.appendChild(div);tr.appendChild(td)}body.appendChild(tr)}}
-  function closePaste(){var o=ui("pasteExcelOverlayV46");if(o)o.classList.remove("show");route73=null;workbook73=null;window.resume73?.()}
+  function closePaste(){if(saving75)return;var o=ui("pasteExcelOverlayV46");if(o)o.classList.remove("show");route73=null;workbook73=null;window.resume73?.()}
   window.openPasteExcelV46=function(mode){ensureUi();route73=window.__entryRoute73||null;window.__entryRoute73=null;ui("sheet73").hidden=true;setMode(mode||"pc");ui("pasteExcelOverlayV46").classList.add("show")};
 
-  function parseClipboard(text){return String(text||"").replace(/\r/g,"").split("\n").filter(function(line){return line.trim()!==""}).map(function(line){return line.split("\t")})}
-  function looksHeader(row){var j=row.join(" ").toLowerCase();return /\bnama\b/.test(j)&&(/serial|no\.?\s*siri|model|jenis perkakasan/.test(j))}
-  function handlePaste(ev){var cell=ev.target.closest(".paste-v46-cell");if(!cell)return;var txt=(ev.clipboardData||window.clipboardData).getData("text");if(!txt||txt.indexOf("\t")<0&&txt.indexOf("\n")<0)return;ev.preventDefault();var rows=parseClipboard(txt);while(rows.length&&looksHeader(rows[0]))rows.shift();if(!rows.length)return;var tr=cell.closest("tr"),body=ui("pasteBodyV46"),startRow=Array.prototype.indexOf.call(body.children,tr),startCol=Number(cell.dataset.col||0),need=startRow+rows.length-body.children.length;if(need>0)addRows(need+5);rows.forEach(function(vals,ri){var rowEl=body.children[startRow+ri];vals.forEach(function(v,ci){var target=rowEl&&rowEl.children[startCol+ci]&&rowEl.children[startCol+ci].querySelector(".paste-v46-cell");if(target)target.textContent=s(v)})});defaultsInGrid73();updateSummary()}
-  function gridRows(){var out=[];ui("pasteBodyV46").querySelectorAll("tr").forEach(function(tr){var vals=Array.from(tr.querySelectorAll(".paste-v46-cell")).map(function(c){return s(c.textContent)});if(vals.some((v,i)=>v&&(activeModeV46!=="laptop"||i!==6)))out.push(vals)});return out}
-  function updateSummary(){if(!ui("pasteSummaryV46"))return;var rows=gridRows(),valid=buildRecords(rows,false).records.length;ui("pasteSummaryV46").innerHTML='<span class="paste-v46-chip">Mode: '+esc(defs[activeModeV46].label)+'</span><span class="paste-v46-chip good">Baris berisi: '+rows.length+'</span><span class="paste-v46-chip '+(rows.length&&valid<rows.length?'warn':'')+'">Boleh disimpan: '+valid+'</span>'}
+  const norm75=x=>low(x).replace(/[^a-z0-9]/g,"");
+  const validSerial75=x=>!["","na","none","null","tiada","tidakberkaitan","unknown"].includes(norm75(x))&&!/^0+$/.test(norm75(x));
+  const model75=x=>!/^(laptop|monitor|desktop|notebook)[-_]\d+$/i.test(s(x))&&/\b(?:probook|elitebook|thinkpad|travelmate|latitude|vivobook|ideapad|optiplex|elitedesk|notebook|laptop|monitor|desktop|pavilion|business|inch)\b|^(?:hp|asus|acer|lenovo|dell|msi|apple|samsung)\s+\S/i.test(s(x));
+  const vendor75=()=>s(route73?.mode===activeModeV46?route73.vendor:activeModeV46==="laptop"?window.__v56PasteProvider:"");
+  function parseClipboard(text){
+    const rows=[];let row=[],v="",inside=false;
+    text=String(text).replace(/\r\n?/g,"\n");
+    for(let i=0;i<=text.length;i++){
+      const ch=i===text.length?"\n":text[i];
+      if(ch==='"'&&inside&&text[i+1]==='"'){v+='"';i++;continue}
+      if(ch==='"'&&(!v||inside)){inside=!inside;continue}
+      if(!inside&&(ch==="\t"||ch==="\n")){
+        row.push(v.trim());v="";
+        if(ch==="\n"){if(row.some(Boolean))rows.push(row);row=[]}
+      }else v+=ch;
+    }
+    if(inside)throw Error("Tanda petik tidak lengkap. Cuba Import Fail Excel.");
+    return rows;
+  }
+  function index75(x,mode){
+    const k=norm75(x),same=defs[mode].cols.findIndex(c=>norm75(c)===k);
+    if(same>=0)return same;
+    const aliases={bilangan:"BIL",no:"BIL",bilno:"BIL",nama:"NAMA",namastaff:"NAMA",namastaf:"NAMA",namapemegang:"NAMA",pemegang:"NAMA",namastaffpemegang:"NAMA",namastafpemegang:"NAMA",email:"EMEL",emailstaff:"EMEL",emelstaff:"EMEL",unit:"UNIT",vendor:"PENYEDIA SEWAAN",pembekal:"PENYEDIA SEWAAN",penyedia:"PENYEDIA SEWAAN",provider:"PENYEDIA SEWAAN",jenisperkakasan:"JENIS",jenisaset:"JENIS",tahunbelian:"TAHUN",nokp:"NO.K/P BARU",noic:"NO.K/P BARU",noinventori:"NO INVENTORI",tag:"TAG ASET",keadaan:"STATUS"};
+    const c=aliases[k];if(c){const idx=defs[mode].cols.indexOf(c);if(idx>=0)return idx;if(c==="NAMA")return 1}
+    if(/^(nama|namastaff|namastaf|namapemegang|namapengguna|namakakitangan)$/.test(k))return 1;
+    const serial=/siri|serial|^sn|sn$|daftaraset/.test(k);
+    if(mode==="laptop"||mode==="pc"){
+      if(/mouse|tetikus/.test(k))return mode==="laptop"?5:8;
+      if(mode==="pc"&&/keyboard|papankekunci/.test(k))return 7;
+      if(mode==="pc"&&/monitor|skrin/.test(k))return serial?6:5;
+      if(serial)return 4;
+      if(/model/.test(k))return 3;
+    }
+    if(mode==="pkpj"){
+      if(/monitor/.test(k))return serial?14:13;
+      if(/keyboard|mouse|papankekunci|tetikus/.test(k))return serial?16:15;
+      if(serial)return 6;
+      if(/model/.test(k))return 5;
+      if(/jenis|komputerlaptop/.test(k))return 17;
+    }
+    if(mode==="ict"||mode==="general"){
+      if(serial)return mode==="ict"?5:6;
+      if(k==="jenis")return 2;
+      if(k.startsWith("model"))return mode==="ict"?4:5;
+    }
+    return -1;
+  }
+  function map75(matrix,col){
+    const mode=activeModeV46,size=defs[mode].cols.length;
+    let rows=matrix.map(a=>Array.from(a,s)).filter(a=>a.some(Boolean));
+    if(!rows.length)throw Error("Tiada baris data.");
+    let head=rows.findIndex((a,i)=>i<8&&a.some(v=>/^(nama|pemegang|namastaf|namastaff|namapemegang|namastaffpemegang|namastafpemegang|namapengguna|namakakitangan)$/.test(norm75(v)))&&a.some(v=>/siri|serial|model|jenis|kategori|emel|email|^sn/i.test(v)));
+    let mapping=null,providerIndex=-1;
+    if(head>=0){
+      if(head&&rows.slice(0,head).some(a=>a.filter(Boolean).length>1))throw Error("Tampal bermula pada baris tajuk kolum sahaja.");
+      const titles=rows[head];rows=rows.slice(head+1);
+      mapping=titles.map((v,i)=>{
+        if(!v&&!rows.some(r=>r[i]))return -1;
+        if(/^(tindakan|pilih)$/.test(norm75(v)))return -1;
+        if(mode==="pc"&&/^(penyediasewaan|pembekal|vendor)$/.test(norm75(v))){providerIndex=i;return -1}
+        const j=index75(v,mode);
+        if(j<0)throw Error("Kolum "+(i+1)+" (“"+v+"”) tidak sepadan dengan tab "+defs[mode].label+".");
+        return j;
+      });
+      if(mapping.some((n,i)=>n>=0&&mapping.indexOf(n)!==i))throw Error("Tajuk kolum berulang. Bezakan model dan no. siri setiap komponen.");
+      if(!mapping.includes(1)||!mapping.includes(({laptop:4,pc:4,pkpj:6,ict:5,general:2})[mode]))throw Error("Tajuk nama atau kolum utama tidak ditemui. Semak tab.");
+      if(!rows.length)throw Error("Tajuk diterima tanpa baris data.");
+    }
+    const output=rows.map((r,i)=>{
+      let out=Array(size).fill("");
+      if(mapping){
+        if(r.slice(mapping.length).some(Boolean))throw Error("Baris "+(i+1)+" melebihi bilangan tajuk.");
+        mapping.forEach((n,k)=>{if(n>=0)out[n]=s(r[k])});
+        if(providerIndex>=0&&r[providerIndex]&&low(r[providerIndex])!==low(vendor75()))throw Error("Semak penyedia PC pada baris "+(i+1)+". Pilih penyedia yang sama.");
+      }else{
+        let start=col;
+        if(start===0&&mode!=="general"&&r[0]&&!/^\d+[.)]?$/.test(r[0]))start=1;
+        if(mode==="laptop"&&start<=1&&r.length>=5){
+          const a=start?[String(i+1),...r]:r.slice();
+          if(/^(hynik|starza)$/i.test(a[3]))a.splice(6,0,a.splice(3,1)[0]);
+          const layout=ui("order75").value;
+          if(layout==="old"||(layout==="auto"&&!model75(a[3])&&validSerial75(a[3])&&model75(a[5]))){
+            const [sn,ms,md]=a.slice(3,6);a[3]=md||"";a[4]=sn;a[5]=ms||"";
+          }else if(layout==="alt"){const ms=a[4];a[4]=a[5];a[5]=ms}
+          r=a;start=0;
+        }
+        if(r.slice(size-start).some(Boolean))throw Error("Baris "+(i+1)+" melebihi bilangan kolum. Sertakan tajuk Excel.");
+        r.slice(0,size-start).forEach((v,j)=>out[j+start]=v);
+      }
+      if(mode!=="general"&&!out[0])out[0]=String(i+1);
+      if(mode==="laptop"&&!out[6])out[6]=vendor75();
+      return out;
+    });
+    return {output,full:!!mapping||col===0};
+  }
+  function insert75(matrix,cell){
+    const body=ui("pasteBodyV46"),col=cell?Number(cell.dataset.col):0,at=cell?cell.closest("tr").sectionRowIndex:0;
+    const {output,full}=map75(matrix,col);
+    const replace=!cell||(full&&at===0&&output.length<body.rows.length&&Array.from(body.rows).slice(output.length).some(tr=>Array.from(tr.cells).some((td,i)=>!(activeModeV46==="laptop"&&i===6)&&s(td.textContent))));
+    if(replace&&gridRows().length&&!confirm("Gantikan data dalam grid dengan helaian ini?"))return;
+    if(replace)renderGrid(Math.max(output.length,20));
+    if(at+output.length>body.rows.length)addRows(at+output.length-body.rows.length);
+    output.forEach((a,i)=>a.forEach((v,j)=>{
+      if(full||(j>=col&&j<col+matrix[i].length))body.rows[at+i].cells[j].firstChild.textContent=v;
+    }));
+    updateSummary();
+  }
+  function handlePaste(ev){
+    const cell=ev.target.closest(".paste-v46-cell");if(!cell)return;
+    ev.preventDefault();
+    const t=ev.clipboardData.getData("text/plain");
+    try{
+      if(!/[\n\t]/.test(t)){cell.textContent=s(t);updateSummary();return}
+      insert75(parseClipboard(t),cell);
+    }catch(e){alert(e.message)}
+  }
+  function gridRows(){var out=[];ui("pasteBodyV46").querySelectorAll("tr").forEach(function(tr){var vals=Array.from(tr.querySelectorAll(".paste-v46-cell")).map(function(c){return s(c.textContent)});vals.line75=tr.sectionRowIndex+1;if(vals.some((v,i)=>v&&(activeModeV46!=="laptop"||i!==6)))out.push(vals)});return out}
+  function check75(){
+    const data=gridRows(),mode=activeModeV46,seen=new Map(),problems=[],records=[];
+    const trs=Array.from(ui("pasteBodyV46").rows);
+    trs.forEach(t=>t.classList.remove("invalid75"));
+    const batch=Date.now()+"-"+Math.floor(Math.random()*1e6);
+    data.forEach((r,i)=>{
+      const num=r.line75,reason=[];
+      function bad(msg){reason.push(msg)}
+      if(!r[1])bad("Nama kosong");
+      if(mode==="pc"||mode==="laptop"){
+        if(r[2]&&!/^(?:-|tiada|tidak berkaitan|[^\s@]+@[^\s@]+)$/i.test(r[2]))bad("Semak emel atau kedudukan kolum");
+        if(mode==="laptop"){
+          if(!r[6])r[6]=vendor75();
+          if(!/^(hynik|starza)$/i.test(r[6])||vendor75()&&low(r[6])!==low(vendor75()))bad("Penyedia tidak sepadan dengan tab");
+        }else if(meaningful(r[5])&&!validSerial75(r[6]))bad("Model monitor diisi tanpa nombor siri");
+      }
+      const primary=({laptop:4,pc:4,ict:5,pkpj:6,general:6})[mode];
+      if(mode!=="general"&&!validSerial75(r[primary]))bad("No. siri utama diperlukan");
+      if(mode==="ict"&&r[2]&&!/^(cpu|pc|desktop|laptop|notebook|pc\s*\/\s*cpu|set komputer)$/i.test(r[2]))bad("Jenis ICT tidak dikenali");
+      if(mode==="pkpj"&&r[17]&&!/^(CPU|PC|desktop|set komputer|laptop|notebook|pc\s*\/\s*cpu)$/i.test(r[17]))bad("Semak jenis PC / Laptop PKPJ");
+      if(mode==="general"&&(!r[2]||!r[3]))bad("Jenis dan kategori diperlukan");
+      const part=buildRecords([r],true);
+      if(!part.records.length&&!reason.length)bad("Maklumat tidak lengkap");
+      for(const item of part.records){
+        const sn=norm75(item.noSiri);
+        if(mode!=="general"&&(!validSerial75(sn)||model75(item.noSiri)))bad("Semak no. siri "+item.jenisPerkakasan+" — "+item.noSiri);
+        if(validSerial75(sn)){
+          if(seen.has(sn))bad("No. siri "+item.noSiri+" juga pada baris "+seen.get(sn));
+          else seen.set(sn,num);
+        }
+        if(item.kumpulanSewaan)item.kumpulanSewaan="PASTE-"+(mode==="pc"?"PC":"LAP")+"-"+batch+"-"+num;
+        item.line75=num;
+        if(mode==="pkpj"&&r[17])item.jenisPembelianPkpj=item.jenisPerkakasan=/laptop|notebook/i.test(r[17])?"Laptop":"CPU";
+      }
+      if(reason.length){trs[num-1].classList.add("invalid75");problems.push("Baris "+num+" — "+reason.join(". "))}
+      else records.push(...part.records);
+    });
+    return {data,records,problems};
+  }
+  function updateSummary(){
+    if(!ui("pasteSummaryV46"))return;
+    const {data,records,problems}=check75();
+    ui("pasteSummaryV46").innerHTML='<span class="paste-v46-chip">'+esc(defs[activeModeV46].label)+'</span><span class="paste-v46-chip good">'+data.length+' baris · '+records.length+' rekod aset</span>'+(problems.length?'<div class="err75">'+esc(problems.join("\n"))+'</div>':"");
+    return {data,records,problems};
+  }
+  let saving75=false;
+  async function savePaste(){
+    if(saving75)return;
+    const {data,records,problems}=updateSummary();
+    if(problems.length){ui("pasteBodyV46").querySelector(".invalid75")?.scrollIntoView({block:"center"});return alert("Belum disimpan. "+problems.slice(0,4).join("\n"))}
+    if(!records.length)return alert("Tiada data untuk disimpan.");
+    const sample=records.slice(0,5).map(x=>x.jenisPerkakasan+" · "+x.namaStaff+" · "+x.model+" · "+x.noSiri).join("\n");
+    if(!confirm("Semak "+defs[activeModeV46].label+" "+vendor75()+"\n"+data.length+" baris Excel → "+records.length+" rekod aset / komponen. Nombor siri sedia ada akan dikemas kini.\n\nJenis · Nama · Model · No. siri\n"+sample+"\n\nTeruskan?"))return;
+    const p=ui("pasteProgressV46"),box=ui("pasteExcelOverlayV46");
+    const disabled=Array.from(box.querySelectorAll("button:not(:disabled),select:not(:disabled)"));
+    saving75=true;disabled.forEach(b=>b.disabled=true);ui("pasteBodyV46").inert=true;
+    p.classList.add("show");p.textContent="Menyemak semua baris…";
+    let committed=false;
+    try{
+      let ack="";
+      for(;;){
+        const id="paste75_"+Date.now()+"_"+Math.floor(Math.random()*1e6);
+        submitHiddenForm({action:"pasteInventoryV75",requestId:id,recordsJson:JSON.stringify(records),accept75:ack});
+        let res;
+        for(let i=0;i<100;i++){
+          await new Promise(ok=>setTimeout(ok,i<3?320:900));
+          res=await jsonp({action:"saveResult",requestId:id,_ts:Date.now()});
+          if(res&&res.status!=="PENDING")break;
+        }
+        if(res?.status==="REVIEW"){
+          if(ack||!res.details?.length)throw Error("Sila semak versi sistem dan cuba semula.");
+          for(let start=0;start<res.details.length;start+=8){
+            const page=res.details.slice(start,start+8);
+            if(!confirm(res.message+" ("+(start+1)+"–"+(start+page.length)+")\n"+page.join("\n")+"\n\nSahkan pembetulan ini berdasarkan Excel asal? Salinan helaian akan dibuat selepas semua halaman disahkan.")){p.textContent="Dibatalkan. Tiada perubahan.";return}
+          }
+          ack=res.token;continue;
+        }
+        if(!res||res.status!=="OK"||res.count!==records.length)throw Error(res?.message||"Simpanan belum dapat disahkan. Semak versi Code.gs dan senarai sebelum mencuba lagi.");
+        committed=true;
+        p.textContent="Membaca semula inventori…";
+        const fresh=await fastBootstrapLoad({silent:true,fresh:true});
+        const actual=new Map((fresh?.data||allData).map(x=>[Number(x.row),x]));
+        const misses=[],sets=new Map(),owners=new Map();
+        records.forEach((r,i)=>{
+          const x=actual.get(Number(res.rows[i]));
+          if(r.kumpulanSewaan&&x){
+            const expected=r.kumpulanSewaan,actualId=s(x.kumpulanSewaan);
+            if(!actualId||sets.has(expected)&&sets.get(expected)!==actualId||owners.has(actualId)&&owners.get(actualId)!==expected)misses.push(r.line75);
+            sets.set(expected,actualId);owners.set(actualId,expected);
+          }
+          if(!x||["namaStaff","kategori","jenisPerkakasan","noSiri","model","emailStaff","pembekal","kumpulanSewaan"].some(k=>k!=="kumpulanSewaan"&&s(r[k])&&low(r[k])!=="tiada"&&s(x[k])!==s(r[k])))misses.push(r.line75);
+        });
+        if(misses.length)throw Error("Semak baris "+[...new Set(misses)].join(", ")+". Bacaan semula berbeza.");
+        window.resetRentalV70?.();window.syncHub74?.();
+        if(document.querySelector('#computerInventoryOverlayV38.show [data-mode="pkpj"].active'))window.renderPkpjPurchaseV41();
+        else if(document.querySelector('#computerInventoryOverlayV38.show [data-mode="ict"].active'))window.renderComputerV38();
+        else window.renderRentalV56?.();
+        p.textContent=data.length+" baris disahkan · "+res.added+" rekod baharu · "+res.updated+" dikemas kini."+(res.backup?" Salinan: "+res.backup:"")+(res.warning||"");
+        renderGrid(20);showToast(p.textContent);break;
+      }
+    }catch(e){p.textContent=(committed?"Pelayan sudah menyimpan. ":"")+e.message;alert(p.textContent)}
+    finally{disabled.forEach(b=>b.disabled=false);ui("pasteBodyV46").inert=false;saving75=false}
+  }
   function defaultLoc(){var el=ui("rentalDefaultLocationV38");return el&&s(el.value)||"Pejabat PKPJ"}
   function defaultStatus(){var el=ui("rentalDefaultStatusV38");return el&&s(el.value)||"Baik"}
   function addAsset(list,common,jenis,serial,model,extra){serial=meaningful(serial);if(!serial)return;list.push(Object.assign({},common,{jenisPerkakasan:jenis,jenisPerkakasanLain:"",jenama:"TIADA",model:meaningful(model)||"TIADA",noSiri:serial,tagAset:"TIADA",pembekal:meaningful(common.pembekal)||(common.kategori==="Sewaan"?"Sewaan":"TIADA"),noInventori:"",kuantiti:"1",gambar:"",catatan:sourceLabelV46},extra||{}))}
   function buildRecords(rows,strict){var assets=[],skipped=0;rows.forEach(function(v,idx){if(activeModeV46==="pc"){var name=s(v[1]),email=s(v[2]);if(!name||![v[4],v[6],v[7],v[8]].some(meaningful)){skipped++;return}var group="PASTE-PC-"+Date.now()+"-"+idx;var common={tahun:year(),namaStaff:name,namaPemegang:name,nama:name,emailStaff:email,kategori:"Sewaan",lokasi:defaultLoc(),status:defaultStatus(),tarikh:today(),kumpulanSewaan:group,pembekal:route73?.mode==="pc"?route73.vendor:"Sewaan",sumberImport:"Tampal Excel V47",sumberFailTerkini:"Tampal Excel V47"};addAsset(assets,common,"CPU",v[4],v[3]);addAsset(assets,common,"Monitor",v[6],v[5]);addAsset(assets,common,"Keyboard",v[7],"");addAsset(assets,common,"Mouse",v[8],"")}
-      else if(activeModeV46==="laptop"){var lname=s(v[1]),lemail=s(v[2]);if(!lname||!meaningful(v[3])){skipped++;return}var lgroup="PASTE-LAP-"+Date.now()+"-"+idx;var lcommon={tahun:year(),namaStaff:lname,namaPemegang:lname,nama:lname,emailStaff:lemail,kategori:"Sewaan",lokasi:defaultLoc(),status:defaultStatus(),tarikh:today(),pembekal:(route73?.mode==="laptop"&&route73.vendor)||meaningful(v[6])||"Sewaan",kumpulanSewaan:lgroup,sumberImport:"Tampal Excel V47",sumberFailTerkini:"Tampal Excel V47"};addAsset(assets,lcommon,"Laptop",v[3],v[5]);addAsset(assets,lcommon,"Mouse",v[4],"")}
+      else if(activeModeV46==="laptop"){var lname=s(v[1]),lemail=s(v[2]);if(!lname||!meaningful(v[4])){skipped++;return}var lgroup="PASTE-LAP-"+Date.now()+"-"+idx;var lcommon={tahun:year(),namaStaff:lname,namaPemegang:lname,nama:lname,emailStaff:lemail,kategori:"Sewaan",lokasi:defaultLoc(),status:defaultStatus(),tarikh:today(),pembekal:(route73?.mode==="laptop"&&route73.vendor)||meaningful(v[6])||"Sewaan",kumpulanSewaan:lgroup,sumberImport:"Tampal Excel V47",sumberFailTerkini:"Tampal Excel V47"};addAsset(assets,lcommon,"Laptop",v[4],v[3]);addAsset(assets,lcommon,"Mouse",v[5],"")}
       else if(activeModeV46==="ict"){
-        const person=s(v[1]),kind=low(v[2]),type=/laptop|notebook/.test(kind)?"Laptop":/pc|cpu|desktop/.test(kind)?"CPU":!kind&&route73?.mode==="ict"?route73.type:"";
+        const person=s(v[1]),kind=low(v[2]),type=/laptop|notebook/.test(kind)?"Laptop":/pc|cpu|desktop|set komputer/.test(kind)?"CPU":!kind&&route73?.mode==="ict"?route73.type:"";
         if(!person||!type||!meaningful(v[5])){skipped++;return}
         assets.push({tahun:year(),namaStaff:person,jenisPerkakasan:type,kategori:"ICT",jenama:s(v[3])||"TIADA",model:s(v[4])||"TIADA",noSiri:s(v[5]),tagAset:s(v[6])||"TIADA",lokasi:s(v[7])||"Pejabat PKPJ",status:s(v[8])||"Baik",tarikh:today(),kuantiti:"1",sumberImport:sourceLabelV46,sumberFailTerkini:sourceLabelV46})
       }
       else if(activeModeV46==="pkpj"){var pname=s(v[1]),model=s(v[5]),serial=meaningful(v[6]);if(!pname||!serial){skipped++;return}assets.push({tahun:s(v[8])||year(),namaStaff:pname,namaPemegang:pname,nama:pname,jenisPerkakasan:route73?.mode==="pkpj"?route73.type:(/laptop|notebook/i.test(model)?"Laptop":"CPU"),kategori:"PKPJ",jenama:"TIADA",model:model||"TIADA",noSiri:serial,tagAset:"TIADA",lokasi:"Pejabat PKPJ",status:"Baik",tarikh:today(),pembekal:"TIADA",noInventori:"",kuantiti:"1",gambar:"",catatan:sourceLabelV46,sumberImport:sourceLabelV46,sumberFailTerkini:sourceLabelV46,noKpBaru:s(v[2]),gred:s(v[3]),jawatan:s(v[4]),windows:s(v[7]),processor:s(v[9]),ram:s(v[10]),systemType:s(v[11]),productId:s(v[12]),monitorJenama:s(v[13]),monitorNoSiri:s(v[14]),peripheralJenama:s(v[15]),peripheralNoSiri:s(v[16]),jenisPembelianPkpj:route73?.mode==="pkpj"?route73.type:(/laptop|notebook/i.test(model)?"Laptop":"CPU")})}
-      else {var nama=s(v[1]),jenis=s(v[2]),kategori=s(v[3]);if(!nama||!jenis||!kategori){skipped++;return}assets.push({tahun:s(v[0])||year(),namaStaff:nama,namaPemegang:nama,nama:nama,jenisPerkakasan:jenis,kategori:kategori,jenama:s(v[4])||"TIADA",model:s(v[5])||"TIADA",noSiri:s(v[6])||"TIADA",tagAset:s(v[7])||"TIADA",lokasi:s(v[8])||"Pejabat PKPJ",status:s(v[9])||"Baik",tarikh:s(v[10])||today(),pembekal:s(v[11])||"TIADA",noInventori:s(v[12]),kuantiti:"1",gambar:"",catatan:s(v[13])||sourceLabelV46,emailStaff:s(v[14]),sumberImport:sourceLabelV46,sumberFailTerkini:sourceLabelV46})}});var map={},nos=[];assets.forEach(function(a){var k=low(a.noSiri).replace(/\s+/g,"");if(k&&k!=="tiada"&&k!=="tidakberkaitan"&&k!=="-")map[k]=a;else nos.push(a)});return {records:Object.keys(map).map(function(k){return map[k]}).concat(nos),skipped:skipped}}
-
-  async function savePaste(){var built=buildRecords(gridRows(),true),records=built.records;if(built.skipped&&records.length&&!confirm(built.skipped+" baris tidak lengkap akan dilangkau. Teruskan?"))return;if(!records.length){alert("Tiada rekod sah untuk disimpan. Pastikan data ditampal pada kolum yang betul.");return}if(!confirm("Simpan "+records.length+" rekod aset daripada tampalan Excel?\n\nSerial yang sama akan UPDATE rekod sedia ada, bukan tambah duplicate."))return;var btn=ui("pasteSaveV46"),p=ui("pasteProgressV46");btn.disabled=true;p.classList.add("show");var total={updated:0,added:0,duplicateRemoved:0,previousCaptured:0,skipped:0};try{if(typeof showSaveMotionV29==="function")showSaveMotionV29("Tampal Excel","Menyimpan data tanpa duplicate...");for(var i=0;i<records.length;i+=30){var chunk=records.slice(i,i+30),id="paste46_"+Date.now()+"_"+i+"_"+Math.floor(Math.random()*99999);p.textContent="Menyimpan "+(i+1)+" - "+Math.min(i+chunk.length,records.length)+" daripada "+records.length+"...";submitHiddenForm({action:"pasteInventoryV46",recordsJson:JSON.stringify(chunk),requestId:id});var res=await waitSaveResultFast(id);if(!res||res.status!=="OK")throw new Error((res&&res.message)||"Gagal simpan tampalan");["updated","added","duplicateRemoved","previousCaptured","skipped"].forEach(function(k){total[k]+=Number(res[k]||0)})}if(typeof fastBootstrapLoad==="function")await fastBootstrapLoad({silent:true,fresh:true});else if(typeof refreshAll==="function")await refreshAll({clearForm:false,silent:true});p.textContent="Selesai. Update: "+total.updated+" | Baru: "+total.added+" | Duplicate dibuang: "+total.duplicateRemoved+(total.previousCaptured?" | Staff lama direkod: "+total.previousCaptured:"");if(typeof finishSaveMotionV29==="function")await finishSaveMotionV29("Tampalan Excel berjaya");if(typeof showToast==="function")showToast("Data tampalan berjaya disimpan tanpa duplicate");renderGrid(20);if(typeof renderComputerV38==="function")try{renderComputerV38()}catch(e){}if(document.querySelector('#computerInventoryOverlayV38.show [data-mode="pkpj"].active'))window.renderPkpjPurchaseV41();else if(document.querySelector('#computerInventoryOverlayV38.show [data-mode="sewaan"].active'))window.renderRentalV56();}
-    catch(err){console.error(err);p.textContent="Gagal: "+(err.message||err);if(typeof failSaveMotionV29==="function")failSaveMotionV29(err.message||String(err));alert("Simpan tampalan gagal: "+(err.message||err))}finally{btn.disabled=false}}
-
-  function activeComputerMode(){var b=document.querySelector('#computerInventoryOverlayV38 [data-mode].active');if(b&&b.dataset.mode==="pkpj")return "pkpj";if(b&&b.dataset.mode==="ict")return "general";var tab=document.querySelector('#computerInventoryOverlayV38 [data-tab].active');return tab&&tab.dataset.tab==="laptop"?"laptop":"pc"}
+      else {var nama=s(v[1]),jenis=s(v[2]),kategori=s(v[3]);if(!nama||!jenis||!kategori){skipped++;return}assets.push({tahun:s(v[0])||year(),namaStaff:nama,namaPemegang:nama,nama:nama,jenisPerkakasan:jenis,kategori:kategori,jenama:s(v[4])||"TIADA",model:s(v[5])||"TIADA",noSiri:s(v[6])||"TIADA",tagAset:s(v[7])||"TIADA",lokasi:s(v[8])||"Pejabat PKPJ",status:s(v[9])||"Baik",tarikh:s(v[10])||today(),pembekal:s(v[11])||"TIADA",noInventori:s(v[12]),kuantiti:"1",gambar:"",catatan:s(v[13])||sourceLabelV46,emailStaff:s(v[14]),sumberImport:sourceLabelV46,sumberFailTerkini:sourceLabelV46})}});return {records:assets,skipped:skipped}}
+  function activeComputerMode(){var b=document.querySelector('#computerInventoryOverlayV38 [data-mode].active');if(b&&b.dataset.mode==="pkpj")return "pkpj";if(b&&b.dataset.mode==="ict")return "ict";var tab=document.querySelector('#computerInventoryOverlayV38 [data-tab].active');return tab&&tab.dataset.tab==="laptop"?"laptop":"pc"}
   function relabel(){var b=ui("computerImportBtnV38");if(b){b.innerHTML='<i class="fa-solid fa-table-cells"></i> Tampal Dari Excel';b.title="Copy baris dari Excel dan tampal terus ke grid"}var opt=document.querySelector("#inventoryEntryV39 .inventory-entry-v39-option.excel");if(opt){var bb=opt.querySelector("b"),sm=opt.querySelector("small"),ic=opt.querySelector("i.fa-file-excel");if(bb)bb.textContent="Tampal Dari Excel";if(sm)sm.textContent="Copy baris daripada Excel dan tampal terus ke kolum sistem.";if(ic){ic.classList.remove("fa-file-excel");ic.classList.add("fa-table-cells")}}}
   document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("#computerImportBtnV38");if(b){ev.preventDefault();ev.stopImmediatePropagation();window.openPasteExcelV46(activeComputerMode());return}},true);
   window.openInventoryExcelV39=function(){try{if(typeof closeInventoryEntryV39==="function")closeInventoryEntryV39()}catch(e){}window.openPasteExcelV46("general")};
@@ -14141,7 +14342,7 @@ body{color:var(--v51-text)!important;}
 
 /* Tampal Excel Hynik/Starza: provider dipilih melalui tab, kolum provider tidak perlu ditaip. */
 #pasteExcelOverlayV46.v56-provider-preset #pasteHeadV46 th:nth-child(7),
-#pasteExcelOverlayV46.v56-provider-preset #pasteBodyV46 td:nth-child(7){display:none!important}
+#pasteExcelOverlayV46.v56-provider-preset #pasteBodyV46 td:nth-child(7){display:table-cell!important}
 #pasteTabsV46{grid-template-columns:repeat(5,minmax(125px,1fr))!important}
 #pasteTabsV46 .v56-original-laptop-tab{display:none!important}
 .paste-v56-provider-tab{background:#fff;color:#334155;border:1px solid #dbe3ef;border-radius:11px;padding:10px;text-align:left;display:flex;gap:9px;align-items:center}
@@ -14310,7 +14511,7 @@ body{color:var(--v51-text)!important;}
   /* Split pilihan di modul Tampal Excel. Provider dipreset dan tidak perlu menjadi kolum Excel. */
   function installPasteProviderTabs(){var tabs=q("pasteTabsV46");if(!tabs)return;var original=tabs.querySelector('[data-mode="laptop"]');if(original)original.classList.add("v56-original-laptop-tab");if(!q("pasteHynikV56")){var h=document.createElement("button");h.type="button";h.id="pasteHynikV56";h.className="paste-v56-provider-tab";h.innerHTML='<i class="fa-solid fa-laptop"></i><span><b>Laptop Sewaan Hynik</b></span>';h.onclick=function(){window.__v56PasteProvider="Hynik";if(original)original.click();setTimeout(function(){preparePaste("Hynik")},0)};tabs.insertBefore(h,original?original.nextSibling:tabs.children[1]||null);var z=document.createElement("button");z.type="button";z.id="pasteStarzaV56";z.className="paste-v56-provider-tab";z.innerHTML='<i class="fa-solid fa-laptop"></i><span><b>Laptop Sewaan Starza</b></span>';z.onclick=function(){window.__v56PasteProvider="Starza";if(original)original.click();setTimeout(function(){preparePaste("Starza")},0)};h.after(z)}
   }
-  function fillProviderCells(provider){var body=q("pasteBodyV46");if(!body||!provider)return;body.querySelectorAll("tr").forEach(function(tr){var cells=tr.querySelectorAll(".paste-v46-cell");if(cells[6])cells[6].textContent=provider});try{var ev=new Event("input",{bubbles:true});body.dispatchEvent(ev)}catch(e){}}
+  function fillProviderCells(provider){if(!document.querySelector('#pasteTabsV46 [data-mode="laptop"].active'))return;var body=q("pasteBodyV46");if(!body||!provider)return;body.querySelectorAll("tr").forEach(function(tr){var cells=tr.querySelectorAll(".paste-v46-cell");if(cells[6]&&!s(cells[6].textContent)&&s(cells[1].textContent))cells[6].textContent=provider});try{var ev=new Event("input",{bubbles:true});body.dispatchEvent(ev)}catch(e){}}
   function preparePaste(provider){var o=q("pasteExcelOverlayV46");if(!o)return;installPasteProviderTabs();var h=q("pasteHynikV56"),z=q("pasteStarzaV56");if(provider){o.classList.add("v56-provider-preset");window.__v56PasteProvider=provider;fillProviderCells(provider);if(h)h.classList.toggle("active",provider==="Hynik");if(z)z.classList.toggle("active",provider==="Starza");var title=o.querySelector(".paste-v46-head h3");if(title)title.innerHTML='<i class="fa-solid fa-table-cells"></i> Tampal Data Laptop Sewaan '+esc(provider)}else{window.__v56PasteProvider="";o.classList.remove("v56-provider-preset");if(h)h.classList.remove("active");if(z)z.classList.remove("active");var t=o.querySelector(".paste-v46-head h3");if(t)t.innerHTML='<i class="fa-solid fa-table-cells"></i> Tampal Data Dari Excel'}}
   function selectedProvider(){var b=document.querySelector('#rentalTabsV38 .computer-v38-tab.active');return b&&/^(Hynik|Starza)$/.test(s(b.dataset.provider))?s(b.dataset.provider):""}
   function wrapPasteOpen(){var base=window.openPasteExcelV46;if(typeof base!=="function"||base.__v56)return;var w=function(mode){var forced=window.__entryRoute73?.vendor;var out=base.apply(this,arguments);setTimeout(function(){installPasteProviderTabs();var p=(mode==="laptop")?(forced||selectedProvider()||""):"";preparePaste(p)},10);return out};w.__v56=true;window.openPasteExcelV46=w}
